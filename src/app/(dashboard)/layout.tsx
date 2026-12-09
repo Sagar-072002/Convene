@@ -11,7 +11,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <DashboardHeader organizationName={organization.name} />
+      <DashboardHeader organizationName={organization.name} logoUrl={organization.logoUrl} />
       <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
     </div>
   );
