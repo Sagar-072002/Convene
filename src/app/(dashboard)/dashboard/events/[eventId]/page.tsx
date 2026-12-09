@@ -68,6 +68,12 @@ export default async function EventPage({ params }: EventPageProps) {
           Edit landing page
         </Link>
         <Link
+          href={`/dashboard/events/${event.id}/form`}
+          className="rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"
+        >
+          Registration form
+        </Link>
+        <Link
           href={`/dashboard/events/${event.id}/preview`}
           target="_blank"
           className="rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"
