@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SECTION_TYPES, type LandingSection, type SectionType } from "@/lib/validations/landing-page";
 import { SECTION_LABELS, createSection } from "../../defaults";
-import { TextInput } from "./editor-fields";
+import { TextInput } from "@/components/ui/editor-fields";
 import { SectionEditorView } from "./section-editor-view";
 
 interface SectionListProps {
