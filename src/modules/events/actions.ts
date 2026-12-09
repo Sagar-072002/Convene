@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { AUTH_ROUTES } from "@/lib/auth/constants";
 import { getCurrentOrganization } from "@/lib/auth/session";
+import { readString } from "@/lib/form-data";
 import { prisma } from "@/lib/prisma";
 import { randomSlugSuffix, slugify } from "@/lib/slug";
 import { saveImageFromForm, storage, UploadError } from "@/lib/storage";
@@ -12,11 +13,6 @@ import { eventSchema, type EventInput } from "@/lib/validations/event";
 import type { FormState } from "@/types/form";
 
 const MAX_SLUG_ATTEMPTS = 5;
-
-function readString(formData: FormData, key: string): string {
-  const value = formData.get(key);
-  return typeof value === "string" ? value : "";
-}
 
 /** Creates the event with a readable slug, retrying with a random suffix on collisions. */
 async function createEventWithUniqueSlug(

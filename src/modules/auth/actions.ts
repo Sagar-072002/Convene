@@ -6,17 +6,13 @@ import { redirect } from "next/navigation";
 import { AUTH_ROUTES } from "@/lib/auth/constants";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { createSession, destroySession } from "@/lib/auth/session";
+import { readString } from "@/lib/form-data";
 import { prisma } from "@/lib/prisma";
 import { saveImageFromForm, storage, UploadError } from "@/lib/storage";
 import { loginSchema, registerSchema } from "@/lib/validations/auth";
 import type { FormState } from "@/types/form";
 
 const INVALID_CREDENTIALS_MESSAGE = "Invalid email or password.";
-
-function readString(formData: FormData, key: string): string {
-  const value = formData.get(key);
-  return typeof value === "string" ? value : "";
-}
 
 export async function registerAction(_prevState: FormState, formData: FormData): Promise<FormState> {
   const parsed = registerSchema.safeParse({
