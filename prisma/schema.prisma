@@ -95,7 +95,9 @@ model LandingPage {
   eventId   String   @unique
   template  String   @default("classic")
   theme     Json     @default("{}")
-  /// Ordered list of sections: [{ id, type, enabled, content }]
+  /// Hero block: { heading, subheading, imageUrl }
+  hero      Json     @default("{}")
+  /// Ordered list of sections: [{ id, type, title, content }]
   sections  Json     @default("[]")
   updatedAt DateTime @updatedAt
 
