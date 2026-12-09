@@ -45,3 +45,6 @@ next-env.d.ts
 
 # assignment brief
 *.pdf
+
+# local file uploads
+/uploads
