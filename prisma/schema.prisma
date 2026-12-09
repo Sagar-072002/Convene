@@ -114,6 +114,8 @@ model FormField {
   required   Boolean       @default(false)
   options    Json?
   validation Json?
+  /// Identifies built-in fields (fullName, email, phone, ...) so registrations can map them to columns
+  presetKey  String?
   position   Int
 
   event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
