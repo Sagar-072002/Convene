@@ -9,7 +9,7 @@ import { createSession, destroySession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { saveImageFromForm, storage, UploadError } from "@/lib/storage";
 import { loginSchema, registerSchema } from "@/lib/validations/auth";
-import type { FormState } from "./types";
+import type { FormState } from "@/types/form";
 
 const INVALID_CREDENTIALS_MESSAGE = "Invalid email or password.";
 
