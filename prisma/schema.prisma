@@ -1,0 +1,157 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  ORGANIZER
+  ADMIN
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  CANCELLED
+  TAKEN_DOWN
+}
+
+enum EventMode {
+  ONLINE
+  OFFLINE
+}
+
+enum FormFieldType {
+  SHORT_TEXT
+  LONG_TEXT
+  EMAIL
+  PHONE
+  NUMBER
+  DROPDOWN
+  RADIO
+  CHECKBOX
+  DATE
+}
+
+model Organization {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String
+  passwordHash String
+  logoUrl      String?
+  description  String?
+  role         UserRole @default(ORGANIZER)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  events Event[]
+
+  @@map("organizations")
+}
+
+model Event {
+  id                String      @id @default(cuid())
+  organizationId    String
+  name              String
+  slug              String      @unique
+  description       String
+  category          String
+  date              DateTime
+  startTime         String
+  endTime           String
+  mode              EventMode
+  venue             String?
+  organizerName     String
+  contactEmail      String
+  contactPhone      String?
+  bannerUrl         String?
+  logoUrl           String?
+  status            EventStatus @default(DRAFT)
+  maxRegistrations  Int?
+  registrationStart DateTime?
+  registrationEnd   DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  organization     Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  landingPage      LandingPage?
+  formFields       FormField[]
+  ticketCategories TicketCategory[]
+  registrations    Registration[]
+
+  @@index([organizationId, status])
+  @@map("events")
+}
+
+model LandingPage {
+  id        String   @id @default(cuid())
+  eventId   String   @unique
+  template  String   @default("classic")
+  theme     Json     @default("{}")
+  /// Ordered list of sections: [{ id, type, enabled, content }]
+  sections  Json     @default("[]")
+  updatedAt DateTime @updatedAt
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@map("landing_pages")
+}
+
+model FormField {
+  id         String        @id @default(cuid())
+  eventId    String
+  label      String
+  type       FormFieldType
+  required   Boolean       @default(false)
+  options    Json?
+  validation Json?
+  position   Int
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, position])
+  @@map("form_fields")
+}
+
+model TicketCategory {
+  id       String @id @default(cuid())
+  eventId  String
+  name     String
+  quantity Int
+  position Int    @default(0)
+
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  registrations Registration[]
+
+  @@index([eventId])
+  @@map("ticket_categories")
+}
+
+model Registration {
+  id               String   @id @default(cuid())
+  /// Human-readable unique ID shown to the participant, e.g. CNV-8F3K2Q
+  registrationCode String   @unique
+  eventId          String
+  ticketCategoryId String
+  fullName         String
+  email            String
+  phone            String?
+  /// Submitted dynamic form answers keyed by FormField id
+  answers          Json
+  createdAt        DateTime @default(now())
+
+  event          Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticketCategory TicketCategory @relation(fields: [ticketCategoryId], references: [id])
+
+  @@unique([eventId, email])
+  @@index([eventId, createdAt])
+  @@index([ticketCategoryId])
+  @@map("registrations")
+}
