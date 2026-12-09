@@ -1,4 +1,5 @@
-const dateFormatter = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" });
+// Event dates are stored as UTC midnight of the chosen calendar day, so format them in UTC.
+const dateFormatter = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const dateTimeFormatter = new Intl.DateTimeFormat("en-IN", {
   day: "numeric",
   month: "short",
