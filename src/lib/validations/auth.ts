@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const PHONE_PATTERN = /^\+?[0-9]{10,15}$/;
+import { PHONE_ERROR_MESSAGE, PHONE_PATTERN } from "./common";
 
 export const registerSchema = z
   .object({
@@ -10,7 +10,7 @@ export const registerSchema = z
       .string()
       .trim()
       .transform((value) => value.replace(/[\s-]/g, ""))
-      .pipe(z.string().regex(PHONE_PATTERN, "Enter a valid phone number (10-15 digits)")),
+      .pipe(z.string().regex(PHONE_PATTERN, PHONE_ERROR_MESSAGE)),
     password: z
       .string()
       .min(8, "Use at least 8 characters")

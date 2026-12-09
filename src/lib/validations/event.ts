@@ -1,6 +1,8 @@
 import { EventMode } from "@prisma/client";
 import { z } from "zod";
 
+import { DATE_PATTERN, PHONE_ERROR_MESSAGE, PHONE_PATTERN } from "./common";
+
 export const EVENT_CATEGORIES = [
   "Conference",
   "Workshop",
@@ -13,8 +15,8 @@ export const EVENT_CATEGORIES = [
 ] as const;
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const PHONE_PATTERN = /^\+?[0-9]{10,15}$/;
+
+
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Empty form inputs arrive as "" and are treated as "not provided". */
@@ -23,7 +25,7 @@ const optionalText = (max: number) =>
 
 const optionalPhone = z.preprocess(
   (value) => (typeof value === "string" ? value.replace(/[\s-]/g, "") || undefined : value),
-  z.string().regex(PHONE_PATTERN, "Enter a valid phone number (10-15 digits)").optional(),
+  z.string().regex(PHONE_PATTERN, PHONE_ERROR_MESSAGE).optional(),
 );
 
 const eventDate = z
