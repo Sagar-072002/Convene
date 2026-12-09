@@ -1,6 +1,6 @@
 "use client";
 
-import { TextArea, TextInput } from "../editor-fields";
+import { TextArea, TextInput } from "@/components/ui/editor-fields";
 import type { SectionEditorProps } from "./types";
 
 export function VenueEditor({ section, onChange }: SectionEditorProps<"VENUE">) {

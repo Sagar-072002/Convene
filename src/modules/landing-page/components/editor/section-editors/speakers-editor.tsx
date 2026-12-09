@@ -1,6 +1,6 @@
 "use client";
 
-import { TextArea, TextInput } from "../editor-fields";
+import { TextArea, TextInput } from "@/components/ui/editor-fields";
 import { ImageUploadButton } from "../image-upload-button";
 import { ItemListEditor } from "../item-list-editor";
 import type { SectionEditorProps } from "./types";

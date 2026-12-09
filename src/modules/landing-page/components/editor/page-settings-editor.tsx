@@ -2,7 +2,7 @@
 
 import { APPEARANCE_OPTIONS, FONT_OPTIONS, type LandingPageConfig } from "@/lib/validations/landing-page";
 import { FONT_LABELS } from "../../defaults";
-import { TextInput } from "./editor-fields";
+import { TextInput } from "@/components/ui/editor-fields";
 import { ImageUploadButton } from "./image-upload-button";
 
 interface PageSettingsEditorProps {
