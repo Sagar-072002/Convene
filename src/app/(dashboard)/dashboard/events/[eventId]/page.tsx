@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -58,6 +59,21 @@ export default async function EventPage({ params }: EventPageProps) {
         )}
         <h1 className="text-2xl font-semibold text-slate-900">{event.name}</h1>
         <StatusBadge status={event.status} />
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <Link
+          href={`/dashboard/events/${event.id}/landing-page`}
+          className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+        >
+          Edit landing page
+        </Link>
+        <Link
+          href={`/dashboard/events/${event.id}/preview`}
+          target="_blank"
+          className="rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"
+        >
+          Preview
+        </Link>
       </div>
       <p className="whitespace-pre-line text-sm text-slate-700">{event.description}</p>
       <dl className="grid gap-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:grid-cols-2">
