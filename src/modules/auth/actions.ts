@@ -7,6 +7,7 @@ import { AUTH_ROUTES } from "@/lib/auth/constants";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { createSession, destroySession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import { saveImageFromForm, storage, UploadError } from "@/lib/storage";
 import { loginSchema, registerSchema } from "@/lib/validations/auth";
 import type { FormState } from "./types";
 
@@ -31,15 +32,26 @@ export async function registerAction(_prevState: FormState, formData: FormData):
   }
 
   const { name, email, phone, password, description } = parsed.data;
+
+  let logoUrl: string | null = null;
+  try {
+    logoUrl = await saveImageFromForm(formData.get("logo"), "logo");
+  } catch (error) {
+    if (error instanceof UploadError) return { fieldErrors: { logo: [error.message] } };
+    throw error;
+  }
+
   let organizationId: string;
   try {
     const organization = await prisma.organization.create({
-      data: { name, email, phone, description, passwordHash: await hashPassword(password) },
+      data: { name, email, phone, description, logoUrl, passwordHash: await hashPassword(password) },
       select: { id: true, role: true },
     });
     organizationId = organization.id;
     await createSession({ sub: organization.id, role: organization.role });
   } catch (error) {
+    // Do not leave an orphaned file behind when the account was not created.
+    if (logoUrl) await storage.remove(logoUrl);
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return { fieldErrors: { email: ["An account with this email already exists"] } };
     }

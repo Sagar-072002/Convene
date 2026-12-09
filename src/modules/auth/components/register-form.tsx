@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
+import { ImageUploadField } from "@/components/ui/image-upload-field";
 import { AUTH_ROUTES } from "@/lib/auth/constants";
 import { registerAction } from "../actions";
 import { INITIAL_FORM_STATE } from "../types";
@@ -36,6 +37,7 @@ export function RegisterForm() {
         required
         errors={errors?.confirmPassword}
       />
+      <ImageUploadField name="logo" label="Logo" maxSizeMb={2} hint="PNG, JPG or WebP, up to 2 MB" errors={errors?.logo} />
       <div className="space-y-1.5">
         <label htmlFor="description" className="block text-sm font-medium text-slate-700">
           Description <span className="font-normal text-slate-400">(optional)</span>
