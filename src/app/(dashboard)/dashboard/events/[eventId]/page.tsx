@@ -7,7 +7,10 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { AUTH_ROUTES } from "@/lib/auth/constants";
 import { getCurrentOrganization } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
+import { env } from "@/config/env";
+import { prisma } from "@/lib/prisma";
 import { getOwnedEvent } from "@/modules/events/queries";
+import { PublishControls } from "@/modules/publishing/components/publish-controls";
 
 export const metadata: Metadata = { title: "Event | Convene" };
 
@@ -22,6 +25,9 @@ export default async function EventPage({ params }: EventPageProps) {
   const { eventId } = await params;
   const event = await getOwnedEvent(eventId, organization.id);
   if (!event) notFound();
+
+  const hasTicketCategories = (await prisma.ticketCategory.count({ where: { eventId: event.id } })) > 0;
+  const publicUrl = `${env.NEXT_PUBLIC_APP_URL}/event/${event.slug}`;
 
   const details: [string, string][] = [
     ["Category", event.category],
@@ -87,6 +93,7 @@ export default async function EventPage({ params }: EventPageProps) {
           Preview
         </Link>
       </div>
+      <PublishControls eventId={event.id} status={event.status} publicUrl={publicUrl} hasTicketCategories={hasTicketCategories} />
       <p className="whitespace-pre-line text-sm text-slate-700">{event.description}</p>
       <dl className="grid gap-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:grid-cols-2">
         {details.map(([label, value]) => (
@@ -96,7 +103,6 @@ export default async function EventPage({ params }: EventPageProps) {
           </div>
         ))}
       </dl>
-      <p className="text-xs text-slate-500">Public link: /event/{event.slug} (available once published)</p>
     </article>
   );
 }
