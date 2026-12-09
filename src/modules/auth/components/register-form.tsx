@@ -9,7 +9,7 @@ import { FormField } from "@/components/ui/form-field";
 import { ImageUploadField } from "@/components/ui/image-upload-field";
 import { AUTH_ROUTES } from "@/lib/auth/constants";
 import { registerAction } from "../actions";
-import { INITIAL_FORM_STATE } from "../types";
+import { INITIAL_FORM_STATE } from "@/types/form";
 
 export function RegisterForm() {
   const [state, formAction, isPending] = useActionState(registerAction, INITIAL_FORM_STATE);

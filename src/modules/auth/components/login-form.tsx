@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { AUTH_ROUTES } from "@/lib/auth/constants";
 import { loginAction } from "../actions";
-import { INITIAL_FORM_STATE } from "../types";
+import { INITIAL_FORM_STATE } from "@/types/form";
 
 export function LoginForm() {
   const [state, formAction, isPending] = useActionState(loginAction, INITIAL_FORM_STATE);
