@@ -21,6 +21,12 @@ export interface LandingEventInfo {
   logoUrl: string | null;
 }
 
+/** Picks only the fields a landing page displays, so nothing else is ever passed along to the page. */
+export function toLandingEventInfo(event: LandingEventInfo): LandingEventInfo {
+  const { name, category, date, startTime, endTime, mode, venue, bannerUrl, logoUrl } = event;
+  return { name, category, date, startTime, endTime, mode, venue, bannerUrl, logoUrl };
+}
+
 interface LandingPageRendererProps {
   event: LandingEventInfo;
   config: LandingPageConfig;
