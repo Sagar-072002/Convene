@@ -6,3 +6,8 @@ export const AUTH_ROUTES = {
   register: "/register",
   afterLogin: "/dashboard",
 } as const;
+
+export const ADMIN_ROUTES = {
+  login: "/admin/login",
+  home: "/admin",
+} as const;

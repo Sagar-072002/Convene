@@ -42,3 +42,9 @@ export const getCurrentOrganization = cache(async (): Promise<CurrentOrganizatio
   });
   return organization?.isActive ? organization : null;
 });
+
+/** The signed-in platform admin, or null for everyone else (including normal organizations). */
+export const getCurrentAdmin = cache(async (): Promise<CurrentOrganization | null> => {
+  const account = await getCurrentOrganization();
+  return account?.role === "ADMIN" ? account : null;
+});
