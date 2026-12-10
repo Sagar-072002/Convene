@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
+import { env } from "@/config/env";
 import { getFormFields } from "@/modules/form-builder/queries";
 import { LandingPageRenderer, toLandingEventInfo } from "@/modules/landing-page/components/renderer/landing-page-renderer";
 import { getLandingPageConfig } from "@/modules/landing-page/queries";
@@ -41,6 +42,7 @@ export default async function PublicEventPage({ params }: PublicEventPageProps) 
   return (
     <LandingPageRenderer
       event={toLandingEventInfo(event)}
+      extras={{ calendarHref: `/event/${event.slug}/calendar`, shareUrl: `${env.NEXT_PUBLIC_APP_URL}/event/${event.slug}` }}
       config={config}
       registrationSlot={<RegistrationSection eventSlug={event.slug} availability={availability} fields={fields} registrationEnd={event.registrationEnd} />}
     />

@@ -1,4 +1,4 @@
-import { CalendarDays, Clock, Download, Globe, MapPin, Ticket } from "lucide-react";
+import { CalendarDays, CalendarPlus, Clock, Download, Globe, MapPin, Ticket } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -78,7 +78,11 @@ export default async function RegistrationConfirmationPage({ params }: Confirmat
             <Download className="size-4" aria-hidden="true" />
             Download ticket
           </a>
-          <Link href={`/event/${event.slug}`} className={buttonClasses({ variant: "secondary", size: "lg" })}>
+          <a href={`/event/${event.slug}/calendar`} className={buttonClasses({ variant: "secondary", size: "lg" })}>
+            <CalendarPlus className="size-4" aria-hidden="true" />
+            Add to calendar
+          </a>
+          <Link href={`/event/${event.slug}`} className={buttonClasses({ variant: "ghost", size: "lg" })}>
             Back to event page
           </Link>
         </div>
