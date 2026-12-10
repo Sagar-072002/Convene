@@ -11,6 +11,8 @@ interface Crumb {
 
 interface PageHeaderProps {
   title: string;
+  /** Small line above the title, e.g. today's date. */
+  eyebrow?: string;
   description?: string;
   breadcrumbs?: Crumb[];
   actions?: ReactNode;
@@ -19,7 +21,7 @@ interface PageHeaderProps {
   className?: string;
 }
 
-export function PageHeader({ title, description, breadcrumbs, actions, badge, className }: PageHeaderProps) {
+export function PageHeader({ title, eyebrow, description, breadcrumbs, actions, badge, className }: PageHeaderProps) {
   return (
     <div className={cn("mb-6 space-y-3", className)}>
       {breadcrumbs && breadcrumbs.length > 0 && (
@@ -44,6 +46,7 @@ export function PageHeader({ title, description, breadcrumbs, actions, badge, cl
       )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-1">
+          {eyebrow && <p className="text-xs font-semibold uppercase tracking-widest text-accent-600">{eyebrow}</p>}
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-display text-3xl font-semibold tracking-tight text-stone-900">{title}</h1>
             {badge}
