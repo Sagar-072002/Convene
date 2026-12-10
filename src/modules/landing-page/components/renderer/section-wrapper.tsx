@@ -7,8 +7,9 @@ interface SectionWrapperProps {
 
 export function SectionWrapper({ title, children }: SectionWrapperProps) {
   return (
-    <section className="py-8">
-      <h2 className="mb-4 border-l-4 border-[var(--brand)] pl-3 text-2xl font-bold">{title}</h2>
+    <section className="py-10">
+      <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h2>
+      <span className="mb-6 mt-3 block h-1 w-12 rounded-full bg-[var(--brand)]" aria-hidden="true" />
       {children}
     </section>
   );

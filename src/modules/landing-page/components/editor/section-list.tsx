@@ -52,7 +52,7 @@ export function SectionList({ sections, eventId, onChange }: SectionListProps) {
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold text-slate-900">{section.title || SECTION_LABELS[section.type]}</span>
-                  <span className="block text-xs text-slate-500">{SECTION_LABELS[section.type]}</span>
+                  {section.title && section.title !== SECTION_LABELS[section.type] && <span className="block text-xs text-slate-500">{SECTION_LABELS[section.type]}</span>}
                 </span>
               </button>
               <button type="button" aria-label="Move section up" disabled={index === 0} onClick={() => move(index, -1)} className={ICON_BUTTON}>

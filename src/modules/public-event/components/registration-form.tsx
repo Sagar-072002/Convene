@@ -1,7 +1,10 @@
 "use client";
 
+import { Check, CircleAlert } from "lucide-react";
 import { startTransition, useActionState, type FormEvent } from "react";
 
+import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/cn";
 import type { FormFieldConfig } from "@/lib/validations/form-builder";
 import { DynamicFormFields } from "@/modules/form-builder/components/dynamic-form-fields";
 import { registerParticipantAction } from "@/modules/registration/actions";
@@ -20,6 +23,8 @@ interface RegistrationFormProps {
   fields: FormFieldConfig[];
 }
 
+const LOW_SEATS_THRESHOLD = 10;
+
 export function RegistrationForm({ eventSlug, tickets, fields }: RegistrationFormProps) {
   const [state, formAction, isPending] = useActionState(registerParticipantAction.bind(null, eventSlug), INITIAL_FORM_STATE);
 
@@ -34,31 +39,51 @@ export function RegistrationForm({ eventSlug, tickets, fields }: RegistrationFor
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 space-y-5 text-slate-900" aria-label="Registration form">
+    <form onSubmit={handleSubmit} className="space-y-8" aria-label="Registration form">
       {state.message && (
-        <p role="alert" className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="flex items-start gap-2.5 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {state.message}
         </p>
       )}
 
-      <fieldset className="space-y-2">
-        <legend className="mb-1 text-sm font-medium text-[var(--text)]">Ticket category</legend>
-        {tickets.map((ticket) => (
-          <label key={ticket.id} className={`flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm ${ticket.isAvailable ? "" : "opacity-50"}`}>
-            <input type="radio" name="ticketCategoryId" value={ticket.id} disabled={!ticket.isAvailable} required />
-            {ticket.name}
-            <span className="ml-auto text-xs text-slate-500">{ticket.isAvailable ? `${ticket.remaining} left` : "Sold out"}</span>
-          </label>
-        ))}
+      <fieldset className="space-y-3">
+        <legend className="mb-3 text-base font-semibold">1. Choose your ticket</legend>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {tickets.map((ticket) => (
+            <label
+              key={ticket.id}
+              className={cn(
+                "relative flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 border-[var(--border)] bg-[var(--page-bg)] p-4 transition-all",
+                "has-[:checked]:border-[var(--brand)] has-[:checked]:shadow-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--brand)]",
+                ticket.isAvailable ? "hover:border-[var(--brand)]" : "cursor-not-allowed opacity-50",
+              )}
+            >
+              <input type="radio" name="ticketCategoryId" value={ticket.id} disabled={!ticket.isAvailable} required className="peer sr-only" />
+              <span>
+                <span className="block font-semibold">{ticket.name}</span>
+                <span className={cn("block text-xs", !ticket.isAvailable ? "text-red-500" : ticket.remaining <= LOW_SEATS_THRESHOLD ? "font-medium text-amber-500" : "text-[var(--muted)]")}>
+                  {ticket.isAvailable ? `${ticket.remaining} ${ticket.remaining === 1 ? "seat" : "seats"} left` : "Sold out"}
+                </span>
+              </span>
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-[var(--border)] text-transparent transition-colors peer-checked:border-[var(--brand)] peer-checked:bg-[var(--brand)] peer-checked:text-[var(--on-brand)]" aria-hidden="true">
+                <Check className="size-3.5" />
+              </span>
+            </label>
+          ))}
+        </div>
         {fieldErrors.ticketCategoryId && (
-          <p role="alert" className="text-xs text-red-500">
+          <p role="alert" className="text-xs font-medium text-red-500">
             {fieldErrors.ticketCategoryId[0]}
           </p>
         )}
       </fieldset>
 
-      <div className="rounded-xl bg-white p-4 text-slate-900">
-        <DynamicFormFields fields={fields} errors={answerErrors} idPrefix="register" />
+      <div>
+        <h3 className="mb-3 text-base font-semibold">2. Your details</h3>
+        <div className="rounded-2xl bg-white p-5 text-slate-900 shadow-sm ring-1 ring-black/5 sm:p-6">
+          <DynamicFormFields fields={fields} errors={answerErrors} idPrefix="register" />
+        </div>
       </div>
 
       {/* Honeypot: hidden from people and assistive tech, tempting to bots. */}
@@ -72,10 +97,12 @@ export function RegistrationForm({ eventSlug, tickets, fields }: RegistrationFor
       <button
         type="submit"
         disabled={isPending}
-        className="w-full rounded-lg bg-[var(--brand)] px-4 py-3 text-sm font-semibold text-[var(--on-brand)] disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-6 py-4 text-base font-bold text-[var(--on-brand)] shadow-lg shadow-black/10 transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {isPending ? "Registering..." : "Register"}
+        {isPending && <Spinner className="size-5" />}
+        {isPending ? "Registering..." : "Complete registration"}
       </button>
+      <p className="text-center text-xs text-[var(--muted)]">By registering you agree to share these details with the event organizers.</p>
     </form>
   );
 }
