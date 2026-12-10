@@ -24,3 +24,18 @@ export interface RecentRegistration {
   eventName: string;
   ticketCategoryName: string;
 }
+
+export interface EventCardData {
+  id: string;
+  name: string;
+  slug: string;
+  category: string;
+  date: Date;
+  mode: "ONLINE" | "OFFLINE";
+  venue: string | null;
+  status: EventStatus;
+  bannerUrl: string | null;
+  registrationCount: number;
+  /** Total seats across ticket categories (the event-wide limit is applied if lower). */
+  capacity: number;
+}
