@@ -4,9 +4,10 @@ import { revalidatePath } from "next/cache";
 
 import { getCurrentOrganization } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
-import { saveImageFromForm, UploadError } from "@/lib/storage";
+import { saveImageFromForm, storage, UploadError } from "@/lib/storage";
 import { landingPageConfigSchema } from "@/lib/validations/landing-page";
 import { getOwnedEvent } from "@/modules/events/queries";
+import { collectUploadedImageUrls } from "./defaults";
 
 export type SaveLandingPageResult = { ok: true } | { ok: false; message: string };
 export type UploadImageResult = { ok: true; url: string } | { ok: false; message: string };
@@ -25,6 +26,11 @@ export async function saveLandingPageAction(eventId: string, config: unknown): P
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     return { ok: false, message: `${issue.path.join(" > ") || "Page"}: ${issue.message}` };
+  }
+
+  // Image links must point at files our own storage holds, never at someone else's server.
+  if (!collectUploadedImageUrls(parsed.data).every((url) => storage.owns(url))) {
+    return { ok: false, message: "One of the images is not valid. Please upload it again." };
   }
 
   const { template, hero, theme, sections } = parsed.data;
