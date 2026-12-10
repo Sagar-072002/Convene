@@ -55,6 +55,12 @@ export default async function DashboardPage() {
         </SectionCard>
       </div>
 
+      <p className="text-sm">
+        <Link href="/dashboard/events" className="font-semibold text-indigo-600 hover:underline">
+          View all events →
+        </Link>
+      </p>
+
       <SectionCard title="Recent registrations">
         <RecentRegistrations registrations={recentRegistrations} />
       </SectionCard>
