@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 
@@ -97,10 +98,7 @@ export function TicketsEditor({ eventId, initialCategories, initialSettings }: T
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-semibold text-stone-900">Tickets and capacity</h2>
-        <p className="text-sm text-stone-500">All registrations are free. Categories decide who can register and how many seats each has.</p>
-      </div>
+      <SectionHeading variant="page" title="Tickets and capacity" description="All registrations are free. Categories decide who can register and how many seats each has." />
 
       <Alert message={error} />
 

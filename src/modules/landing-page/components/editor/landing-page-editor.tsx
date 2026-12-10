@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionHeading } from "@/components/ui/section-heading";
 import { ExternalLink, Monitor, Palette, Smartphone, LayoutList } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
@@ -66,10 +67,7 @@ export function LandingPageEditor({ eventId, event, initialConfig }: LandingPage
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-stone-900">Landing page</h2>
-          <p className="text-sm text-stone-500">Build the page visitors see. Changes show in the preview as you type.</p>
-        </div>
+        <SectionHeading variant="page" title="Landing page" description="Build the page visitors see. Changes show in the preview as you type." />
         <Link href={`/dashboard/events/${eventId}/preview`} target="_blank" className={buttonClasses({ variant: "secondary" })}>
           <ExternalLink className="size-4" aria-hidden="true" />
           Full-page preview

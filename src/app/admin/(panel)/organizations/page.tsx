@@ -62,7 +62,8 @@ export default async function AdminOrganizationsPage({ searchParams }: { searchP
                       <AdminActionButton
                         label={organization.isActive ? "Deactivate" : "Activate"}
                         tone={organization.isActive ? "danger" : "default"}
-                        confirmMessage={organization.isActive ? `Deactivate ${organization.name}? They will be logged out and their public events go offline.` : undefined}
+                        confirmTitle="Deactivate organization?"
+                        confirmMessage={organization.isActive ? `${organization.name} will be logged out and all of its public event pages go offline until you activate it again.` : undefined}
                         successMessage={organization.isActive ? "Organization deactivated." : "Organization activated."}
                         action={setOrganizationActiveAction.bind(null, organization.id, !organization.isActive)}
                       />
