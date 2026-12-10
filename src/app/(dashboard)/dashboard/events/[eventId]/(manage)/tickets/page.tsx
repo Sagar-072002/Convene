@@ -19,18 +19,14 @@ export default async function TicketsPage({ params }: { params: Promise<{ eventI
 
   const categories = await getOrCreateCategoryCounts(event.id);
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-semibold text-slate-900">Tickets &amp; capacity</h2>
-      <p className="text-sm text-slate-600">All registrations are free. Categories decide who can register and how many seats each has.</p>
-      <TicketsEditor
-        eventId={event.id}
-        initialCategories={categories}
-        initialSettings={{
-          maxRegistrations: event.maxRegistrations,
-          registrationStart: event.registrationStart?.toISOString() ?? null,
-          registrationEnd: event.registrationEnd?.toISOString() ?? null,
-        }}
-      />
-    </div>
+    <TicketsEditor
+      eventId={event.id}
+      initialCategories={categories}
+      initialSettings={{
+        maxRegistrations: event.maxRegistrations,
+        registrationStart: event.registrationStart?.toISOString() ?? null,
+        registrationEnd: event.registrationEnd?.toISOString() ?? null,
+      }}
+    />
   );
 }

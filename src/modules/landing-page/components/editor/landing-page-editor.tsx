@@ -1,10 +1,14 @@
 "use client";
 
+import { ExternalLink, Monitor, Palette, Smartphone, LayoutList } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
+import { SaveBar } from "@/components/ui/save-bar";
+import { useToast } from "@/components/ui/toast";
+import { cn } from "@/lib/cn";
 import type { LandingPageConfig } from "@/lib/validations/landing-page";
 import { saveLandingPageAction } from "../../actions";
 import { LandingPageRenderer, type LandingEventInfo } from "../renderer/landing-page-renderer";
@@ -13,6 +17,7 @@ import { SectionList } from "./section-list";
 
 type EditorTab = "sections" | "settings";
 type MobileView = "edit" | "preview";
+type Device = "desktop" | "mobile";
 
 interface LandingPageEditorProps {
   eventId: string;
@@ -20,12 +25,19 @@ interface LandingPageEditorProps {
   initialConfig: LandingPageConfig;
 }
 
+const TABS = [
+  { value: "sections" as const, label: "Sections", icon: LayoutList },
+  { value: "settings" as const, label: "Header & style", icon: Palette },
+];
+
 export function LandingPageEditor({ eventId, event, initialConfig }: LandingPageEditorProps) {
+  const toast = useToast();
   const [config, setConfig] = useState(initialConfig);
   const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(initialConfig));
   const [tab, setTab] = useState<EditorTab>("sections");
   const [mobileView, setMobileView] = useState<MobileView>("edit");
-  const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
+  const [device, setDevice] = useState<Device>("desktop");
+  const [error, setError] = useState<string | undefined>();
   const [isSaving, startSaving] = useTransition();
 
   const isDirty = JSON.stringify(config) !== savedSnapshot;
@@ -39,85 +51,84 @@ export function LandingPageEditor({ eventId, event, initialConfig }: LandingPage
   }, [isDirty]);
 
   function handleSave() {
-    setMessage(null);
+    setError(undefined);
     startSaving(async () => {
       const result = await saveLandingPageAction(eventId, config);
       if (result.ok) {
         setSavedSnapshot(JSON.stringify(config));
-        setMessage({ kind: "success", text: "Saved." });
+        toast.success("Landing page saved.");
       } else {
-        setMessage({ kind: "error", text: result.message });
+        setError(result.message);
       }
     });
   }
 
-  const tabClass = (active: boolean) =>
-    `flex-1 rounded-lg px-3 py-2 text-sm font-semibold ${active ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`;
-
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href={`/dashboard/events/${eventId}`} className="text-sm font-medium text-indigo-600 hover:underline">
-          ← Back to event
+        <div>
+          <h2 className="text-lg font-semibold text-slate-900">Landing page</h2>
+          <p className="text-sm text-slate-500">Build the page visitors see. Changes show in the preview as you type.</p>
+        </div>
+        <Link href={`/dashboard/events/${eventId}/preview`} target="_blank" className={buttonClasses({ variant: "secondary" })}>
+          <ExternalLink className="size-4" aria-hidden="true" />
+          Full-page preview
         </Link>
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-slate-500">{isDirty ? "Unsaved changes" : "All changes saved"}</span>
-          <Link
-            href={`/dashboard/events/${eventId}/preview`}
-            target="_blank"
-            className="rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"
-          >
-            Full preview
-          </Link>
-          <Button type="button" onClick={handleSave} isLoading={isSaving} disabled={!isDirty}>
-            Save
-          </Button>
-        </div>
       </div>
 
-      {message?.kind === "error" && <Alert message={message.text} />}
-      {message?.kind === "success" && <p role="status" className="text-sm text-green-700">{message.text}</p>}
+      <Alert message={error} />
 
-      <div className="flex gap-2 lg:hidden">
-        <button type="button" onClick={() => setMobileView("edit")} className={tabClass(mobileView === "edit")}>
-          Edit
-        </button>
-        <button type="button" onClick={() => setMobileView("preview")} className={tabClass(mobileView === "preview")}>
-          Preview
-        </button>
+      <div className="flex gap-1 rounded-xl bg-slate-200/60 p-1 lg:hidden" role="tablist" aria-label="Editor view">
+        {(["edit", "preview"] as const).map((view) => (
+          <button key={view} type="button" role="tab" aria-selected={mobileView === view} onClick={() => setMobileView(view)} className={cn("flex-1 rounded-lg px-3 py-1.5 text-sm font-medium capitalize transition-colors", mobileView === view ? "bg-white text-slate-900 shadow-sm" : "text-slate-600")}>
+            {view}
+          </button>
+        ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[420px_1fr]">
-        <div className={`space-y-4 ${mobileView === "edit" ? "block" : "hidden"} lg:block`}>
-          <div className="flex gap-2">
-            <button type="button" onClick={() => setTab("sections")} className={tabClass(tab === "sections")}>
-              Sections
-            </button>
-            <button type="button" onClick={() => setTab("settings")} className={tabClass(tab === "settings")}>
-              Header & style
-            </button>
+      <div className="grid items-start gap-6 lg:grid-cols-[400px_1fr]">
+        <div className={cn("space-y-4", mobileView === "edit" ? "block" : "hidden", "lg:block")}>
+          <div className="flex gap-1 rounded-xl bg-slate-200/60 p-1" role="tablist" aria-label="Editor section">
+            {TABS.map(({ value, label, icon: Icon }) => (
+              <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className={cn("flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors", tab === value ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900")}>
+                <Icon className="size-4" aria-hidden="true" />
+                {label}
+              </button>
+            ))}
           </div>
-          {tab === "sections" ? (
-            <SectionList sections={config.sections} eventId={eventId} onChange={(sections) => setConfig({ ...config, sections })} />
-          ) : (
-            <PageSettingsEditor config={config} eventId={eventId} onChange={setConfig} />
-          )}
+          {tab === "sections" ? <SectionList sections={config.sections} eventId={eventId} onChange={(sections) => setConfig({ ...config, sections })} /> : <PageSettingsEditor config={config} eventId={eventId} onChange={setConfig} />}
         </div>
 
-        <div className={`${mobileView === "preview" ? "block" : "hidden"} lg:block`}>
-          <div className="overflow-hidden rounded-xl ring-1 ring-slate-300 lg:sticky lg:top-4 lg:max-h-[85vh] lg:overflow-y-auto">
-            <LandingPageRenderer
-              event={event}
-              config={config}
-              registrationSlot={
-                <p className="rounded-xl border border-dashed border-current p-6 text-center text-sm opacity-70">
-                  The registration form and ticket categories appear here on the published page.
-                </p>
-              }
-            />
+        <div className={cn(mobileView === "preview" ? "block" : "hidden", "lg:sticky lg:top-24 lg:block")}>
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm">
+            <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-2.5">
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                <span className="size-2.5 rounded-full bg-red-400" />
+                <span className="size-2.5 rounded-full bg-amber-400" />
+                <span className="size-2.5 rounded-full bg-emerald-400" />
+              </div>
+              <div className="flex gap-1" role="group" aria-label="Preview size">
+                {([["desktop", Monitor, "Desktop"], ["mobile", Smartphone, "Mobile"]] as const).map(([value, Icon, label]) => (
+                  <button key={value} type="button" aria-pressed={device === value} aria-label={`${label} preview`} onClick={() => setDevice(value)} className={cn("rounded-md p-1.5 transition-colors", device === value ? "bg-slate-900 text-white" : "text-slate-500 hover:bg-slate-100")}>
+                    <Icon className="size-4" />
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="max-h-[calc(100vh-14rem)] overflow-y-auto p-0 lg:p-4">
+              <div className={cn("mx-auto overflow-hidden bg-white transition-all duration-300 lg:rounded-xl lg:shadow-lg", device === "mobile" ? "max-w-[390px]" : "max-w-full")}>
+                <LandingPageRenderer
+                  event={event}
+                  config={config}
+                  registrationSlot={<p className="rounded-xl border border-dashed border-current p-6 text-center text-sm opacity-70">The registration form and ticket categories appear here on the published page.</p>}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </div>
+
+      <SaveBar isDirty={isDirty} isSaving={isSaving} onSave={handleSave} saveLabel="Save page" />
     </div>
   );
 }
