@@ -21,6 +21,10 @@ export const localStorageProvider: StorageProvider = {
     return `${UPLOADS_URL_PREFIX}/${filename}`;
   },
 
+  owns(url: string): boolean {
+    return url.startsWith(`${UPLOADS_URL_PREFIX}/`) && STORED_FILENAME_PATTERN.test(url.slice(UPLOADS_URL_PREFIX.length + 1));
+  },
+
   async remove(url: string): Promise<void> {
     const filename = url.startsWith(`${UPLOADS_URL_PREFIX}/`) ? url.slice(UPLOADS_URL_PREFIX.length + 1) : "";
     const filePath = resolveStoredPath(filename);
