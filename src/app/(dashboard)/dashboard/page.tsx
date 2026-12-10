@@ -52,7 +52,7 @@ export default async function DashboardPage() {
         title={organization.name}
         description="Registrations, check-ins and what needs your attention across your events."
         actions={
-          <Link href="/dashboard/events/new" className={buttonClasses({ className: "lg:hidden" })}>
+          <Link href="/dashboard/events/new" className={buttonClasses()}>
             <Plus className="size-4" aria-hidden="true" />
             New event
           </Link>
