@@ -294,11 +294,12 @@ function buildLandingPage(event: EventSpec, contactEmail: string): LandingPageCo
     { id: `${event.slug}-contact`, type: "CONTACT", title: "Contact Information", content: { email: contactEmail, phone: "+919876543210", note: "Questions? We reply within one working day." } },
   );
 
-  const colors = ["#008080", "#059669", "#db2777", "#d97706"];
+  const colors = ["#008080", "#b4451f", "#2f6f4f", "#3b5b92"];
   return landingPageConfigSchema.parse({
     template: "classic",
     hero: { heading: event.name, subheading: event.description.slice(0, 120), imageUrl: "" },
-    theme: { primaryColor: colors[event.slug.length % colors.length], font: "sans", appearance: "light" },
+    // Full pages use the brand teal; the others vary so the demo shows different looks.
+    theme: { primaryColor: event.fullPage ? "#008080" : colors[event.slug.length % colors.length], font: "sans", appearance: "light" },
     sections,
   });
 }
@@ -370,6 +371,8 @@ async function seedEvent(organization: { id: string; email: string; name: string
     seatsTaken[categoryIndex] += 1;
     const category = categories[categoryIndex];
     const interests = INTERESTS.filter(() => random() < 0.35);
+    // Events that already happened have most attendees checked in, so check-in numbers look real.
+    const checkedInAt = spec.dayOffset < 0 && random() < 0.8 ? new Date(utcMidnight(spec.dayOffset).getTime() + 10 * 60 * 60 * 1000 + Math.floor(random() * 90 * 60 * 1000)) : null;
 
     return {
       registrationCode: generateRegistrationCode(),
@@ -379,6 +382,7 @@ async function seedEvent(organization: { id: string; email: string; name: string
       email,
       phone,
       createdAt: new Date(Date.now() - daysAgo * DAY_MS - Math.floor(random() * DAY_MS)),
+      checkedInAt,
       answers: {
         [fieldIds.name]: fullName,
         [fieldIds.email]: email,

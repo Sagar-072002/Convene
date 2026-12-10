@@ -175,7 +175,7 @@ export function CheckInDesk({ eventId, initialRoster }: { eventId: string; initi
         {visible.length === 0 ? (
           <p className="px-5 py-10 text-center text-sm text-stone-500">{roster.length === 0 ? "No one has registered yet." : "No one matches."}</p>
         ) : (
-          <ul className="divide-y divide-stone-100">
+          <ul className="max-h-[560px] divide-y divide-stone-100 overflow-y-auto">
             {visible.map((row) => (
               <li key={row.id} className="flex items-center gap-3 px-4 py-3">
                 <Avatar name={row.fullName} />

@@ -75,14 +75,12 @@ export default async function DashboardPage() {
               <SectionCard title="Registrations over time" description="New registrations across all of your events">
                 <RegistrationsChart data={daily} />
               </SectionCard>
-              <div className="grid gap-6 lg:grid-cols-2">
-                <SectionCard title="Upcoming events" action={<Link href="/dashboard/events" className="text-xs font-semibold text-brand-700 hover:text-brand-800">View all</Link>}>
-                  <EventList events={upcomingEvents} emptyMessage="No upcoming events. Create one to start collecting registrations." emptyAction />
-                </SectionCard>
-                <SectionCard title="Past events">
-                  <EventList events={pastEvents} emptyMessage="Events that have finished will show up here." />
-                </SectionCard>
-              </div>
+              <SectionCard title="Upcoming events" action={<Link href="/dashboard/events" className="text-xs font-semibold text-brand-700 hover:text-brand-800">View all</Link>}>
+                <EventList events={upcomingEvents} emptyMessage="No upcoming events. Create one to start collecting registrations." emptyAction />
+              </SectionCard>
+              <SectionCard title="Past events">
+                <EventList events={pastEvents} emptyMessage="Events that have finished will show up here." />
+              </SectionCard>
             </div>
 
             <div className="min-w-0 space-y-6">

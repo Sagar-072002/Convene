@@ -1,11 +1,9 @@
 "use client";
 
 import { Building2, Mail, Phone } from "lucide-react";
-import Image from "next/image";
 import { startTransition, useActionState, useEffect, type FormEvent } from "react";
 
 import { Alert } from "@/components/ui/alert";
-import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { ImageUploadField } from "@/components/ui/image-upload-field";
@@ -36,12 +34,7 @@ export function ProfileForm({ defaults }: ProfileFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-5" noValidate>
       <Alert message={state.message} />
-      <div className="flex items-center gap-4">
-        {defaults.logoUrl ? <Image src={defaults.logoUrl} alt="Current logo" width={56} height={56} unoptimized className="size-14 rounded-lg object-cover ring-1 ring-stone-200" /> : <Avatar name={defaults.name} size="lg" />}
-        <div className="min-w-0 flex-1">
-          <ImageUploadField name="logo" label="Logo" maxSizeMb={1} currentUrl={defaults.logoUrl} errors={errors?.logo} />
-        </div>
-      </div>
+      <ImageUploadField name="logo" label="Logo" maxSizeMb={1} currentUrl={defaults.logoUrl} errors={errors?.logo} />
       {defaults.logoUrl && (
         <label className="flex items-center gap-2 text-sm text-stone-600">
           <input type="checkbox" name="removeLogo" className="size-4 accent-brand-600" />
