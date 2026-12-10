@@ -1,4 +1,5 @@
 import { Download } from "lucide-react";
+import { SectionHeading } from "@/components/ui/section-heading";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
@@ -48,13 +49,11 @@ export default async function ParticipantsPage({ params, searchParams }: Partici
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-stone-900">Participants</h2>
-          <p className="text-sm text-stone-500">
-            {total} {total === 1 ? "person" : "people"}
-            {filterQuery ? " match your filters" : " registered"}
-          </p>
-        </div>
+        <SectionHeading
+          variant="page"
+          title="Participants"
+          description={`${total} ${total === 1 ? "person" : "people"}${filterQuery ? " match your filters" : " registered"}`}
+        />
         <a href={`${basePath}/export${filterQuery ? `?${filterQuery}` : ""}`} className={buttonClasses({ variant: "secondary" })}>
           <Download className="size-4" aria-hidden="true" />
           Export CSV

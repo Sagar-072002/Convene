@@ -64,13 +64,15 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                       </td>
                       <td className="px-4 py-3 text-right">
                         {event.status === "TAKEN_DOWN" ? (
-                          <AdminActionButton label="Restore" successMessage="Event restored to draft." action={restoreEventAction.bind(null, event.id)} confirmMessage="Restore this event to draft? Its organizer will be able to publish it again." />
+                          <AdminActionButton label="Restore" successMessage="Event restored to draft." action={restoreEventAction.bind(null, event.id)} confirmTitle="Restore event?"
+                            confirmMessage="The event goes back to draft. Its organizer can review it and publish it again." />
                         ) : (
                           <AdminActionButton
                             label="Take down"
                             tone="danger"
                             successMessage="Event taken down."
-                            confirmMessage={`Take down "${event.name}"? It goes offline immediately and the organizer cannot republish it.`}
+                            confirmTitle="Take down event?"
+                            confirmMessage={`"${event.name}" goes offline immediately and its organizer cannot publish it again. Only an admin can restore it.`}
                             action={takeDownEventAction.bind(null, event.id)}
                           />
                         )}

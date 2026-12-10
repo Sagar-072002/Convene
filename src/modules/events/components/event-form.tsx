@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionHeading } from "@/components/ui/section-heading";
 import { useActionState, useRef, useState, startTransition, type FormEvent } from "react";
 
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
@@ -84,10 +85,7 @@ export function EventForm({ action, submitLabel, defaults }: EventFormProps) {
       </div>
 
       <div className="space-y-6 px-5 py-6 sm:px-8">
-        <div>
-          <h2 className="text-lg font-semibold text-stone-900">{EVENT_FORM_STEPS[step]}</h2>
-          <p className="text-sm text-stone-500">{EVENT_STEP_DESCRIPTIONS[step]}</p>
-        </div>
+        <SectionHeading title={EVENT_FORM_STEPS[step]} description={EVENT_STEP_DESCRIPTIONS[step]} className="[&_h2]:text-lg" />
         <Alert message={state.message} />
 
         <div data-step={0} className={stepClass(0)}>

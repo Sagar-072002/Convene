@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { notFound, redirect } from "next/navigation";
 
 import { AUTH_ROUTES } from "@/lib/auth/constants";
@@ -27,10 +28,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ even
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <div>
-        <h2 className="text-lg font-semibold text-stone-900">Edit event details</h2>
-        <p className="text-sm text-stone-500">The public link stays the same when you change the name.</p>
-      </div>
+      <SectionHeading variant="page" title="Edit event details" description="The public link stays the same when you change the name." />
       <div>
         <EventForm
           action={updateEventAction.bind(null, event.id)}

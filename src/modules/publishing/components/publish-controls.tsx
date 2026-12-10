@@ -8,6 +8,7 @@ import { useState, useTransition } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/ui/toast";
 import type { EventStatus } from "@prisma/client";
@@ -41,12 +42,13 @@ function ChecklistItem({ done, label, href, linkLabel }: { done: boolean; label:
 export function PublishControls({ eventId, status, publicUrl, hasTicketCategories }: PublishControlsProps) {
   const router = useRouter();
   const toast = useToast();
+  const confirm = useConfirm();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | undefined>();
   const [copied, setCopied] = useState(false);
 
-  function change(target: OrganizerTargetStatus, successMessage: string, confirmMessage?: string) {
-    if (confirmMessage && !window.confirm(confirmMessage)) return;
+  async function change(target: OrganizerTargetStatus, successMessage: string, confirmation?: { title: string; message: string; confirmLabel: string }) {
+    if (confirmation && !(await confirm({ ...confirmation, tone: "default" }))) return;
     setError(undefined);
     startTransition(async () => {
       const result = await changeEventStatusAction(eventId, target);
@@ -115,7 +117,7 @@ export function PublishControls({ eventId, status, publicUrl, hasTicketCategorie
             </div>
             <div className="flex flex-wrap gap-2 border-t border-stone-100 pt-4">
               {status === "PUBLISHED" ? (
-                <Button type="button" variant="secondary" isLoading={isPending} onClick={() => change("CLOSED", "Registrations closed.", "Close registrations? Visitors will still see the page but cannot register.")}>
+                <Button type="button" variant="secondary" isLoading={isPending} onClick={() => change("CLOSED", "Registrations closed.", { title: "Close registrations?", message: "Visitors will still see your page, but nobody will be able to register until you reopen registrations.", confirmLabel: "Close registrations" })}>
                   Close registrations
                 </Button>
               ) : (
@@ -123,7 +125,7 @@ export function PublishControls({ eventId, status, publicUrl, hasTicketCategorie
                   Reopen registrations
                 </Button>
               )}
-              <Button type="button" variant="ghost" isLoading={isPending} onClick={() => change("DRAFT", "Event unpublished.", "Unpublish this event? The public link will stop working.")}>
+              <Button type="button" variant="ghost" isLoading={isPending} onClick={() => change("DRAFT", "Event unpublished.", { title: "Unpublish this event?", message: "The public link stops working straight away. You can publish it again at any time.", confirmLabel: "Unpublish" })}>
                 Unpublish
               </Button>
             </div>

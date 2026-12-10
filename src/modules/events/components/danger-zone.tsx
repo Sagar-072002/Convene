@@ -6,7 +6,7 @@ import { useState, useTransition } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { INPUT_BASE } from "@/components/ui/input-styles";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { changeEventStatusAction } from "@/modules/publishing/actions";
@@ -22,12 +22,19 @@ interface DangerZoneProps {
 export function DangerZone({ eventId, eventName, isCancelled, registrationCount }: DangerZoneProps) {
   const router = useRouter();
   const toast = useToast();
+  const confirm = useConfirm();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | undefined>();
-  const [confirmationName, setConfirmationName] = useState("");
 
-  function cancelEvent() {
-    if (!window.confirm("Cancel this event? It will be hidden from the public and cannot be published again.")) return;
+  async function cancelEvent() {
+    const confirmed = await confirm({
+      title: "Cancel this event?",
+      message: "It will be hidden from the public and can no longer be published or edited. Existing registrations are kept. This cannot be undone.",
+      confirmLabel: "Cancel event",
+      cancelLabel: "Keep event",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setError(undefined);
     startTransition(async () => {
       const result = await changeEventStatusAction(eventId, "CANCELLED");
@@ -40,29 +47,38 @@ export function DangerZone({ eventId, eventName, isCancelled, registrationCount 
     });
   }
 
-  function deleteEvent() {
+  async function deleteEvent() {
+    const registrations = registrationCount > 0 ? ` and its ${registrationCount} registration${registrationCount === 1 ? "" : "s"}` : "";
+    const confirmed = await confirm({
+      title: "Delete this event permanently?",
+      message: `This removes the event${registrations}, along with its landing page, registration form and tickets. This cannot be undone.`,
+      confirmLabel: "Delete event",
+      tone: "danger",
+      requireText: eventName,
+    });
+    if (!confirmed) return;
     setError(undefined);
     startTransition(async () => {
       // On success the server redirects to the dashboard; a returned value is always a failure.
-      const result = await deleteEventAction(eventId, confirmationName);
+      const result = await deleteEventAction(eventId, eventName);
       if (result) setError(result.message);
     });
   }
 
   return (
-    <section className="min-w-0 rounded-2xl border border-red-200 bg-white shadow-sm">
+    <section className="min-w-0 rounded-xl border border-red-200 bg-white">
       <div className="flex items-center gap-2.5 border-b border-red-100 px-5 py-4">
         <TriangleAlert className="size-4 text-red-600" aria-hidden="true" />
-        <h2 className="text-sm font-semibold text-red-700">Danger zone</h2>
+        <h2 className="text-[15px] font-semibold text-red-700">Danger zone</h2>
       </div>
-      <div className="space-y-5 p-5">
-        <Alert message={error} />
+      <div className="p-5">
+        <Alert message={error} className="mb-4" />
 
         {!isCancelled && (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium text-stone-900">Cancel this event</p>
-              <p className="text-xs text-stone-500">Hides it from the public. Registrations are kept. This cannot be undone.</p>
+              <p className="text-[13px] text-stone-600">Hides it from the public. Registrations are kept. This cannot be undone.</p>
             </div>
             <Button type="button" variant="danger-outline" isLoading={isPending} onClick={cancelEvent}>
               Cancel event
@@ -70,25 +86,14 @@ export function DangerZone({ eventId, eventName, isCancelled, registrationCount 
           </div>
         )}
 
-        <div className={cn("space-y-3", !isCancelled && "border-t border-stone-100 pt-5")}>
+        <div className={cn("flex flex-wrap items-center justify-between gap-3", !isCancelled && "mt-5 border-t border-stone-200 pt-5")}>
           <div>
             <p className="text-sm font-medium text-stone-900">Delete this event</p>
-            <p className="text-xs text-stone-500">
-              Permanently removes the event
-              {registrationCount > 0 ? ` and its ${registrationCount} registration${registrationCount === 1 ? "" : "s"}` : ""}, along with its page, form and tickets.
-            </p>
+            <p className="text-[13px] text-stone-600">Permanently removes the event, its registrations, page, form and tickets.</p>
           </div>
-          <div>
-            <label htmlFor="delete-confirmation" className="mb-1.5 block text-xs font-medium text-stone-600">
-              Type <span className="font-semibold text-stone-900">{eventName}</span> to confirm
-            </label>
-            <div className="flex flex-wrap gap-2">
-              <input id="delete-confirmation" value={confirmationName} onChange={(event) => setConfirmationName(event.target.value)} className={cn(INPUT_BASE, "h-10 min-w-0 flex-1 border-stone-300 focus:border-red-500 focus:ring-red-500/15")} />
-              <Button type="button" variant="danger" disabled={isPending || confirmationName !== eventName} onClick={deleteEvent}>
-                Delete event
-              </Button>
-            </div>
-          </div>
+          <Button type="button" variant="danger" isLoading={isPending} onClick={deleteEvent}>
+            Delete event
+          </Button>
         </div>
       </div>
     </section>

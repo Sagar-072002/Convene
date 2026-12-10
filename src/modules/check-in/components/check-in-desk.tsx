@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionHeading } from "@/components/ui/section-heading";
 import { CheckCircle2, CircleAlert, ScanLine, Search, Undo2, UserCheck } from "lucide-react";
 import { useMemo, useRef, useState, useTransition, type FormEvent } from "react";
 
@@ -92,10 +93,7 @@ export function CheckInDesk({ eventId, initialRoster }: { eventId: string; initi
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="font-display text-2xl font-semibold text-stone-900">Check-in</h2>
-        <p className="text-sm text-stone-500">Scan each ticket&apos;s QR code, or type the registration ID, as people arrive.</p>
-      </div>
+      <SectionHeading variant="page" title="Check-in" description="Scan each ticket's QR code, or type the registration ID, as people arrive." />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <Card>

@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Plus } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 
@@ -75,10 +76,7 @@ export function FormBuilderEditor({ eventId, initialFields }: FormBuilderEditorP
 
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="text-lg font-semibold text-stone-900">Registration form</h2>
-        <p className="text-sm text-stone-500">Choose what to ask participants. Name and email are always collected.</p>
-      </div>
+      <SectionHeading variant="page" title="Registration form" description="Choose what to ask participants. Name and email are always collected." />
 
       <Alert message={error} />
 

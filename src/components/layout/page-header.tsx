@@ -51,7 +51,7 @@ export function PageHeader({ title, eyebrow, description, breadcrumbs, actions, 
             <h1 className="font-display text-3xl font-semibold tracking-tight text-stone-900">{title}</h1>
             {badge}
           </div>
-          {description && <p className="max-w-2xl text-sm text-stone-500">{description}</p>}
+          {description && <p className="max-w-2xl text-sm text-stone-600">{description}</p>}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
