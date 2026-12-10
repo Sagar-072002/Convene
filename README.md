@@ -28,7 +28,7 @@ This is my submission for the Addon Shareware Private Limited hiring assignment.
 | Language | TypeScript, strict mode | Catches mistakes at compile time. Zod schemas are the single source of truth for both validation and types. |
 | Database | **PostgreSQL** on Neon | The data is relational: organizations own events, events have ticket categories and registrations. I wanted real foreign keys, unique constraints (one registration per email per event, unique slugs and registration IDs) and **transactions with row locks** so two people can never take the last seat. Flexible content (landing page sections, form answers) is stored as JSONB, so I get relational integrity where it matters and flexibility where the shape varies per event. |
 | ORM | Prisma 6 | Type-safe queries and versioned migrations. |
-| Styling | Tailwind CSS 4 | Fast, consistent, responsive UI with reusable components. |
+| Styling and icons | Tailwind CSS 4 and lucide-react | A small design system of reusable components (buttons, cards, badges, tables, toasts, empty states, skeletons), consistent icons, and a responsive app shell with a sidebar on desktop and a drawer on mobile. |
 | Validation | Zod | The same schemas validate the browser form and the server action. The server never trusts the client. |
 | Auth | bcrypt password hashes, signed JWT in an httpOnly cookie (`jose`) | Simple, stateless sessions without a third-party service. Every request is re-checked against the database. |
 | Email | Nodemailer over SMTP | Works with any provider. Mailtrap sandbox is easiest for development. |
@@ -196,7 +196,7 @@ Design notes:
 | 7 | Publish, unpublish, close and reopen registrations, readable public URL (`/event/techfest-demo`) | Done |
 | 8 | Participant registration: all answers saved, unique registration ID, confirmation page, confirmation email | Done |
 | 9 | Event management: stats, participant search and filters, details, CSV export, edit, cancel, delete | Done |
-| 11 | UI/UX: responsive layout, client and server validation, loading, empty and error states | Done |
+| 11 | UI/UX: responsive app shell, design system, toasts, skeleton loading, empty and error states, client and server validation, accessible focus and labels | Done |
 
 ### Bonus items
 
