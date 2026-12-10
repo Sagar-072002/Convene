@@ -1,9 +1,10 @@
-import { CalendarDays, Clock, Globe, MapPin } from "lucide-react";
+import { CalendarDays, CalendarPlus, Clock, Globe, MapPin } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 
 /** React styles accept CSS custom properties, which CSSProperties does not list. */
 type ThemeStyle = CSSProperties & Record<`--${string}`, string>;
 
+import { CopyLinkButton } from "@/components/ui/copy-link-button";
 import { getReadableTextColor } from "@/lib/color";
 import { formatDate } from "@/lib/format";
 import type { LandingPageConfig } from "@/lib/validations/landing-page";
@@ -33,6 +34,8 @@ interface LandingPageRendererProps {
   config: LandingPageConfig;
   /** Slot for the registration area (ticket picker and form), supplied by the public page. */
   registrationSlot?: ReactNode;
+  /** Public-page extras: a calendar download and a shareable link. Left out in previews. */
+  extras?: { calendarHref: string; shareUrl: string };
 }
 
 const FONT_STACKS = {
@@ -50,7 +53,7 @@ const APPEARANCE_VARS = {
  * The one component that draws a landing page. The editor preview, the full-page preview and
  * the public event page all use it, so what organizers preview is exactly what visitors see.
  */
-export function LandingPageRenderer({ event, config, registrationSlot }: LandingPageRendererProps) {
+export function LandingPageRenderer({ event, config, registrationSlot, extras }: LandingPageRendererProps) {
   const { theme, hero, sections } = config;
   const style: ThemeStyle = {
     ...APPEARANCE_VARS[theme.appearance],
@@ -98,11 +101,22 @@ export function LandingPageRenderer({ event, config, registrationSlot }: Landing
               </li>
             ))}
           </ul>
-          {registrationSlot && (
-            <a href="#register" className="mt-8 inline-flex items-center rounded-lg bg-white px-6 py-3 text-sm font-bold text-stone-900 transition hover:bg-stone-100">
-              Register now
-            </a>
-          )}
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            {registrationSlot && (
+              <a href="#register" className="inline-flex items-center rounded-lg bg-white px-6 py-3 text-sm font-bold text-stone-900 transition hover:bg-stone-100">
+                Register now
+              </a>
+            )}
+            {extras && (
+              <>
+                <a href={extras.calendarHref} className="inline-flex items-center gap-2 rounded-lg border border-white/40 px-4 py-3 text-sm font-semibold transition hover:bg-white/10">
+                  <CalendarPlus className="size-4" aria-hidden="true" />
+                  Add to calendar
+                </a>
+                <CopyLinkButton url={extras.shareUrl} label="Share" className="rounded-lg border border-white/40 px-4 py-3 text-sm font-semibold transition hover:bg-white/10" />
+              </>
+            )}
+          </div>
         </div>
       </header>
 

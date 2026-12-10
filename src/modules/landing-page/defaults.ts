@@ -70,3 +70,19 @@ export function collectUploadedImageUrls(config: LandingPageConfig): string[] {
   }
   return urls.filter(Boolean);
 }
+
+/**
+ * Copy of a landing page config with every uploaded image removed. Used when duplicating an event,
+ * so two events never share a stored file (deleting one event would otherwise break the other).
+ */
+export function stripUploadedImages(config: LandingPageConfig): LandingPageConfig {
+  return {
+    ...config,
+    hero: { ...config.hero, imageUrl: "" },
+    sections: config.sections.map((section) => {
+      if (section.type === "SPEAKERS") return { ...section, content: { items: section.content.items.map((item) => ({ ...item, imageUrl: "" })) } };
+      if (section.type === "SPONSORS") return { ...section, content: { items: section.content.items.map((item) => ({ ...item, logoUrl: "" })) } };
+      return section;
+    }),
+  };
+}
