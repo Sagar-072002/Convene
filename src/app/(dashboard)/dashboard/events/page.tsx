@@ -1,4 +1,4 @@
-import { CalendarPlus, Plus, Search } from "lucide-react";
+import { CalendarPlus, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { INPUT_BASE } from "@/components/ui/input-styles";
+import { LiveSearchInput } from "@/components/ui/live-search-input";
 import { AUTH_ROUTES } from "@/lib/auth/constants";
 import { getCurrentOrganization } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";
@@ -81,14 +81,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           })}
         </nav>
 
-        <form method="get" action="/dashboard/events" className="relative w-full sm:w-64">
-          {status && <input type="hidden" name="status" value={status} />}
-          <label htmlFor="event-search" className="sr-only">
-            Search events
-          </label>
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
-          <input id="event-search" name="q" defaultValue={search} maxLength={100} placeholder="Search events" className={cn(INPUT_BASE, "h-9 border-stone-300 pl-9")} />
-        </form>
+        <LiveSearchInput placeholder="Search events" className="sm:w-72" />
       </div>
 
       {events.length === 0 ? (

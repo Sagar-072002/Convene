@@ -20,7 +20,7 @@ export default async function AdminOrganizationsPage({ searchParams }: { searchP
 
   return (
     <div>
-      <PageHeader title="Organizations" description="Every organization that has signed up. Deactivating one logs it out and takes its public events offline." actions={<SearchForm action="/admin/organizations" defaultValue={search} placeholder="Search by name or email" />} />
+      <PageHeader title="Organizations" description="Every organization that has signed up. Deactivating one logs it out and takes its public events offline." actions={<SearchForm placeholder="Search by name or email" />} />
 
       {organizations.length === 0 ? (
         <EmptyState icon={Building2} message={search ? "No organizations match your search." : "No organizations have signed up yet."} />

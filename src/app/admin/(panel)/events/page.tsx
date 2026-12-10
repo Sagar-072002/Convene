@@ -21,7 +21,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
 
   return (
     <div>
-      <PageHeader title="Events" description="All events on the platform. Take down anything reported or inappropriate." actions={<SearchForm action="/admin/events" defaultValue={search} placeholder="Search by event or organization" />} />
+      <PageHeader title="Events" description="All events on the platform. Take down anything reported or inappropriate." actions={<SearchForm placeholder="Search by event or organization" />} />
 
       {events.length === 0 ? (
         <EmptyState icon={CalendarDays} message={search ? "No events match your search." : "No events have been created yet."} />
