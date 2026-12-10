@@ -60,3 +60,13 @@ export function createDefaultLandingPage(event: DefaultsSource): LandingPageConf
     sections: [about, createSection("SCHEDULE"), createSection("VENUE"), contact],
   };
 }
+
+/** Every uploaded image a landing page refers to, so files can be cleaned up when an event is deleted. */
+export function collectUploadedImageUrls(config: LandingPageConfig): string[] {
+  const urls: string[] = [config.hero.imageUrl];
+  for (const section of config.sections) {
+    if (section.type === "SPEAKERS") urls.push(...section.content.items.map((item) => item.imageUrl));
+    if (section.type === "SPONSORS") urls.push(...section.content.items.map((item) => item.logoUrl));
+  }
+  return urls.filter(Boolean);
+}

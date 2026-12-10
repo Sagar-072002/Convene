@@ -5,9 +5,9 @@ import { useActionState, useRef, useState, startTransition, type FormEvent } fro
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { StepIndicator } from "@/components/ui/step-indicator";
-import { INITIAL_FORM_STATE, type FieldErrors } from "@/types/form";
-import { createEventAction } from "../actions";
+import { INITIAL_FORM_STATE, type FieldErrors, type FormState } from "@/types/form";
 import { EVENT_FIELD_STEP, EVENT_FORM_STEPS } from "../constants";
+import type { EventFormValues } from "../types";
 import { BasicsStep } from "./basics-step";
 import { DetailsStep } from "./details-step";
 import { ScheduleStep } from "./schedule-step";
@@ -19,9 +19,17 @@ function firstErrorStep(fieldErrors: FieldErrors | undefined): number | null {
   return steps.length > 0 ? Math.min(...steps) : null;
 }
 
-export function EventForm() {
+interface EventFormProps {
+  /** Server action that saves the form: create or update. */
+  action: (prevState: FormState, formData: FormData) => Promise<FormState>;
+  submitLabel: string;
+  /** Pre-fills the form when editing an existing event. */
+  defaults?: EventFormValues;
+}
+
+export function EventForm({ action, submitLabel, defaults }: EventFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
-  const [state, formAction, isPending] = useActionState(createEventAction, INITIAL_FORM_STATE);
+  const [state, formAction, isPending] = useActionState(action, INITIAL_FORM_STATE);
   const [step, setStep] = useState(0);
   const [handledState, setHandledState] = useState(state);
 
@@ -73,13 +81,13 @@ export function EventForm() {
       <Alert message={state.message} />
 
       <div data-step={0} className={stepClass(0)}>
-        <BasicsStep errors={errors} />
+        <BasicsStep errors={errors} defaults={defaults} />
       </div>
       <div data-step={1} className={stepClass(1)}>
-        <ScheduleStep errors={errors} />
+        <ScheduleStep errors={errors} defaults={defaults} />
       </div>
       <div data-step={2} className={stepClass(2)}>
-        <DetailsStep errors={errors} />
+        <DetailsStep errors={errors} defaults={defaults} />
       </div>
 
       <div className="flex justify-between gap-3">
@@ -92,7 +100,7 @@ export function EventForm() {
           </Button>
         ) : (
           <Button type="submit" isLoading={isPending}>
-            Create event
+            {submitLabel}
           </Button>
         )}
       </div>

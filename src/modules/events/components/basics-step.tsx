@@ -3,17 +3,23 @@ import { SelectField } from "@/components/ui/select-field";
 import { TextareaField } from "@/components/ui/textarea-field";
 import { EVENT_CATEGORIES } from "@/lib/validations/event";
 import type { FieldErrors } from "@/types/form";
+import type { EventFormValues } from "../types";
 
-export function BasicsStep({ errors }: { errors?: FieldErrors }) {
+interface BasicsStepProps {
+  errors?: FieldErrors;
+  defaults?: EventFormValues;
+}
+
+export function BasicsStep({ errors, defaults }: BasicsStepProps) {
   return (
     <div className="space-y-4">
-      <FormField name="name" label="Event name" required minLength={3} maxLength={120} errors={errors?.name} />
+      <FormField name="name" label="Event name" required minLength={3} maxLength={120} defaultValue={defaults?.name} errors={errors?.name} />
       <SelectField
         name="category"
         label="Category"
         options={EVENT_CATEGORIES}
         placeholder="Select a category"
-        defaultValue=""
+        defaultValue={defaults?.category ?? ""}
         required
         errors={errors?.category}
       />
@@ -24,6 +30,7 @@ export function BasicsStep({ errors }: { errors?: FieldErrors }) {
         required
         minLength={10}
         maxLength={5000}
+        defaultValue={defaults?.description}
         errors={errors?.description}
       />
     </div>

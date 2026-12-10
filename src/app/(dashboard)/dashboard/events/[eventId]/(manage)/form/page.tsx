@@ -20,7 +20,7 @@ export default async function RegistrationFormPage({ params }: { params: Promise
   const fields = await getOrCreateFormFields(event.id);
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold text-slate-900">Registration form</h1>
+      <h2 className="text-xl font-semibold text-slate-900">Registration form</h2>
       <p className="text-sm text-slate-600">Choose what to collect from participants for {event.name}.</p>
       <FormBuilderEditor eventId={event.id} initialFields={fields} />
     </div>
