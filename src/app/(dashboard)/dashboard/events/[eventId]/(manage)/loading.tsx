@@ -1,12 +1,14 @@
+import { Skeleton } from "@/components/ui/skeleton";
+
 export default function EventSectionLoading() {
   return (
-    <div className="animate-pulse space-y-4" aria-busy="true" aria-label="Loading">
+    <div aria-busy="true" aria-label="Loading" className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-3">
         {[0, 1, 2].map((index) => (
-          <div key={index} className="h-24 rounded-xl bg-slate-200" />
+          <Skeleton key={index} className="h-28 rounded-2xl" />
         ))}
       </div>
-      <div className="h-48 rounded-xl bg-slate-200" />
+      <Skeleton className="h-72 rounded-2xl" />
     </div>
   );
 }

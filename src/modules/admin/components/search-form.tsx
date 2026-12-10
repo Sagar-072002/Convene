@@ -1,3 +1,8 @@
+import { Search } from "lucide-react";
+
+import { INPUT_BASE } from "@/components/ui/input-styles";
+import { cn } from "@/lib/cn";
+
 interface SearchFormProps {
   action: string;
   defaultValue?: string;
@@ -7,21 +12,12 @@ interface SearchFormProps {
 /** Plain GET search box: the query lives in the URL. */
 export function SearchForm({ action, defaultValue, placeholder }: SearchFormProps) {
   return (
-    <form method="get" action={action} className="flex gap-2">
+    <form method="get" action={action} className="relative w-full sm:max-w-sm">
       <label htmlFor="admin-search" className="sr-only">
         Search
       </label>
-      <input
-        id="admin-search"
-        name="q"
-        defaultValue={defaultValue}
-        maxLength={100}
-        placeholder={placeholder}
-        className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500 sm:max-w-sm"
-      />
-      <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
-        Search
-      </button>
+      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+      <input id="admin-search" name="q" defaultValue={defaultValue} maxLength={100} placeholder={placeholder} className={cn(INPUT_BASE, "h-10 border-slate-300 pl-9")} />
     </form>
   );
 }

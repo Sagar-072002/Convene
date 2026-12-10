@@ -1,5 +1,6 @@
 "use client";
 
+import { Lock, Mail } from "lucide-react";
 import { startTransition, useActionState, type FormEvent } from "react";
 
 import { Alert } from "@/components/ui/alert";
@@ -18,12 +19,12 @@ export function AdminLoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
       <Alert message={state.message} />
-      <FormField name="email" label="Admin email" type="email" autoComplete="username" required errors={state.fieldErrors?.email} />
-      <FormField name="password" label="Password" type="password" autoComplete="current-password" required errors={state.fieldErrors?.password} />
-      <Button type="submit" isLoading={isPending} className="w-full">
-        Log in
+      <FormField name="email" label="Admin email" type="email" icon={Mail} autoComplete="username" required errors={state.fieldErrors?.email} />
+      <FormField name="password" label="Password" type="password" icon={Lock} autoComplete="current-password" required errors={state.fieldErrors?.password} />
+      <Button type="submit" size="lg" isLoading={isPending} className="w-full">
+        {isPending ? "Signing in..." : "Sign in"}
       </Button>
     </form>
   );

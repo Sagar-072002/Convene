@@ -1,3 +1,4 @@
+import { ArrowLeft, Eye } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -20,21 +21,23 @@ export default async function LandingPagePreviewPage({ params }: { params: Promi
 
   const config = await getOrCreateLandingPage(event);
   return (
-    <div className="-mx-4 -my-8">
-      <div className="flex items-center justify-between bg-amber-100 px-4 py-2 text-sm text-amber-900">
-        <span>Preview of your saved page. Visitors will see this once the event is published.</span>
-        <Link href={`/dashboard/events/${event.id}/landing-page`} className="font-semibold underline">
+    <div className="-mx-4 -my-8 sm:-mx-6 lg:-mx-8">
+      <div className="sticky top-16 z-10 flex items-center justify-between gap-3 border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
+        <span className="flex items-center gap-2">
+          <Eye className="size-4 shrink-0" aria-hidden="true" />
+          <span>
+            <strong className="font-semibold">Preview.</strong> This is your saved page. Visitors see it once the event is published.
+          </span>
+        </span>
+        <Link href={`/dashboard/events/${event.id}/landing-page`} className="inline-flex shrink-0 items-center gap-1.5 font-semibold underline-offset-2 hover:underline">
+          <ArrowLeft className="size-4" aria-hidden="true" />
           Back to editor
         </Link>
       </div>
       <LandingPageRenderer
         event={event}
         config={config}
-        registrationSlot={
-          <p className="rounded-xl border border-dashed border-current p-6 text-center text-sm opacity-70">
-            The registration form and ticket categories appear here on the published page.
-          </p>
-        }
+        registrationSlot={<p className="rounded-xl border border-dashed border-current p-6 text-center text-sm opacity-70">The registration form and ticket categories appear here on the published page.</p>}
       />
     </div>
   );

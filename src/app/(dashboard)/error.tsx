@@ -1,6 +1,9 @@
 "use client";
 
+import { RefreshCw, WifiOff } from "lucide-react";
 import { useEffect } from "react";
+
+import { Button } from "@/components/ui/button";
 
 interface DashboardErrorProps {
   error: Error & { digest?: string };
@@ -13,12 +16,15 @@ export default function DashboardError({ error, reset }: DashboardErrorProps) {
   }, [error]);
 
   return (
-    <div role="alert" className="flex flex-col items-center gap-3 rounded-xl bg-white p-10 text-center shadow-sm ring-1 ring-red-200">
+    <div role="alert" className="mx-auto flex max-w-lg flex-col items-center gap-3 rounded-2xl border border-red-200/70 bg-white p-12 text-center shadow-sm">
+      <span className="flex size-14 items-center justify-center rounded-2xl bg-red-50 text-red-500" aria-hidden="true">
+        <WifiOff className="size-7" />
+      </span>
       <h1 className="text-xl font-semibold text-slate-900">We could not load this page</h1>
-      <p className="max-w-md text-sm text-slate-600">There was a problem reaching the server. Check your connection and try again.</p>
-      <button type="button" onClick={reset} className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
+      <p className="text-sm text-slate-500">There was a problem reaching the server. Check your connection and try again.</p>
+      <Button type="button" onClick={reset} className="mt-2" leftIcon={<RefreshCw className="size-4" />}>
         Try again
-      </button>
+      </Button>
     </div>
   );
 }
