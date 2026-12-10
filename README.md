@@ -32,7 +32,7 @@ This is my submission for the Addon Shareware Private Limited hiring assignment.
 | Validation | Zod | The same schemas validate the browser form and the server action. The server never trusts the client. |
 | Auth | bcrypt password hashes, signed JWT in an httpOnly cookie (`jose`) | Simple, stateless sessions without a third-party service. Every request is re-checked against the database. |
 | Email | Nodemailer over SMTP | Works with any provider. Mailtrap sandbox is easiest for development. |
-| File storage | Local disk behind a storage interface | Zero setup for development. The `StorageProvider` interface means moving to Cloudinary or S3 is a one-line change. |
+| File storage | Cloudinary in production, local disk in development, behind one `StorageProvider` interface | Local disk needs zero setup while developing, but serverless hosts such as Vercel do not keep local files, so production uses Cloudinary. The app switches automatically when the Cloudinary settings are present. |
 
 ## Getting started
 
@@ -67,7 +67,8 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 | `DATABASE_URL` | yes | PostgreSQL connection string used by the app. On Neon, use the **pooled** string (host contains `-pooler`). |
 | `DIRECT_URL` | yes | Direct (non-pooled) connection string used by Prisma migrations. |
 | `AUTH_SECRET` | yes | At least 32 random characters. Generate with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`. |
-| `UPLOAD_DIR` | no | Folder for uploaded images. Defaults to `./uploads`. |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | for deployment | Store images in Cloudinary. Without all three, images go to local disk (development only). |
+| `UPLOAD_DIR` | no | Folder for local uploads. Defaults to `./uploads`. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` | no | SMTP settings. Without them registrations still work, but no confirmation email is sent. |
 
 ### Useful scripts
@@ -212,7 +213,7 @@ Design notes:
 ### Not done
 
 - Live deployment and demo video are not finished yet.
-- Cloudinary storage: uploads use local disk, which does not persist on serverless hosting such as Vercel.
+- The Cloudinary upload code is written and its request signing is unit tested against Cloudinary's documented example, but it has not yet been run against a real Cloudinary account.
 
 ### Admin panel
 
@@ -234,7 +235,7 @@ Admins have their own login at `/admin/login`, separate from organizations. An a
 - **Sessions** are signed JWTs in `httpOnly`, `sameSite=lax` cookies (`secure` in production). Each request re-loads the account, so deactivating an organization takes effect immediately.
 - **Access control is enforced on the server.** Every query for events, participants, forms and exports is scoped to the logged-in organization. Other organizations' resources return "not found", which does not reveal that they exist. The owner always comes from the session, never from form data.
 - **Input validation** with Zod on every server action. Landing page content is validated strictly: links must be `http(s)`, colors must be hex codes, and images must be files this app stored itself. That blocks `javascript:` links and CSS or markup injection.
-- **Uploads** are checked by their real file signature, not the browser-supplied type. Only PNG, JPG and WebP are accepted (SVG is rejected because it can carry scripts), with size limits and random file names.
+- **Uploads** are checked by their real file signature, not the browser-supplied type. Only PNG, JPG and WebP are accepted (SVG is rejected because it can carry scripts), with size limits and random file names. Landing page image links must point at files in this app's own storage, never at another server.
 - **CSV export** neutralizes cells that start with `=`, `+`, `-` or `@`, so a registrant cannot plant a spreadsheet formula.
 - **Emails** HTML-escape all participant-supplied text.
 - **Admin separation:** admin routes are guarded in middleware and again on the server, and organizers and admins cannot log in through each other's login page.
@@ -249,7 +250,8 @@ Admins have their own login at `/admin/login`, separate from organizations. An a
 - Cancelling an event does not email participants.
 - Taking down an event or deactivating an organization does not record a reason or notify anyone.
 - The tests cover the logic (validation, seat rules, security helpers). There are no browser end-to-end tests, and database transactions were verified with throwaway scripts rather than committed tests.
-- Local file storage does not persist on serverless hosting, so a deployment needs Cloudinary or S3 first.
+- Without Cloudinary settings, images are stored on local disk, which does not persist on serverless hosting. Set the Cloudinary variables before deploying.
+- Image limits are small (event banner 3 MB, logos 1 MB) so a whole form stays under the 4.5 MB request limit of serverless hosts.
 - Registration windows are stored as exact moments and shown in each person's browser timezone. Event dates are plain calendar days with no timezone.
 - Late-night registrations near midnight UTC may land on the neighboring day in date-range filters, because filters use UTC days.
 

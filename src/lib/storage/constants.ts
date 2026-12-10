@@ -1,8 +1,9 @@
 import type { ImageExtension, ImageKind } from "./types";
 
 export const MAX_IMAGE_BYTES: Record<ImageKind, number> = {
-  logo: 2 * 1024 * 1024,
-  banner: 5 * 1024 * 1024,
+  // Kept small so an event form with both images stays under the 4.5 MB request limit of serverless hosts.
+  logo: 1024 * 1024,
+  banner: 3 * 1024 * 1024,
 };
 
 export const IMAGE_MIME_BY_EXTENSION: Record<ImageExtension, string> = {

@@ -44,7 +44,7 @@ export function RegisterForm() {
         required
         errors={errors?.confirmPassword}
       />
-      <ImageUploadField name="logo" label="Logo" maxSizeMb={2} hint="PNG, JPG or WebP, up to 2 MB" errors={errors?.logo} />
+      <ImageUploadField name="logo" label="Logo" maxSizeMb={1} hint="PNG, JPG or WebP, up to 1 MB" errors={errors?.logo} />
       <div className="space-y-1.5">
         <label htmlFor="description" className="block text-sm font-medium text-slate-700">
           Description <span className="font-normal text-slate-400">(optional)</span>

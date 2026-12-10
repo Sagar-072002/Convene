@@ -40,7 +40,7 @@ describe("validateImageFile", () => {
   });
 
   it("enforces the size limit for each kind of image", async () => {
-    const big = new File([Buffer.concat([PNG, Buffer.alloc(3 * 1024 * 1024)])], "big.png", { type: "image/png" });
+    const big = new File([Buffer.concat([PNG, Buffer.alloc(2 * 1024 * 1024)])], "big.png", { type: "image/png" });
     await assert.rejects(() => validateImageFile(big, "logo"), UploadError);
     assert.equal((await validateImageFile(big, "banner"))?.extension, "png");
   });
