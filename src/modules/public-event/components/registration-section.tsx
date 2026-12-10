@@ -20,7 +20,7 @@ export function RegistrationSection({ eventSlug, availability, fields, registrat
   const { isOpen, closedReason, categories, totalRemaining } = availability;
 
   return (
-    <section id="register" className="scroll-mt-6 overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+    <section id="register" className="scroll-mt-6 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
       <div className="border-b border-[var(--border)] p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>

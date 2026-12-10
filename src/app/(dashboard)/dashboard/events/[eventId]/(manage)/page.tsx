@@ -60,20 +60,20 @@ export default async function EventOverviewPage({ params }: { params: Promise<{ 
         <div className="space-y-5">
           {(event.bannerUrl || event.logoUrl) && (
             <div className="flex items-center gap-4">
-              {event.bannerUrl && <Image src={event.bannerUrl} alt={`${event.name} banner`} width={600} height={200} unoptimized className="h-24 w-48 rounded-xl object-cover ring-1 ring-slate-200" />}
-              {event.logoUrl && <Image src={event.logoUrl} alt={`${event.name} logo`} width={64} height={64} unoptimized className="size-16 rounded-xl object-cover ring-1 ring-slate-200" />}
+              {event.bannerUrl && <Image src={event.bannerUrl} alt={`${event.name} banner`} width={600} height={200} unoptimized className="h-24 w-48 rounded-xl object-cover ring-1 ring-stone-200" />}
+              {event.logoUrl && <Image src={event.logoUrl} alt={`${event.name} logo`} width={64} height={64} unoptimized className="size-16 rounded-xl object-cover ring-1 ring-stone-200" />}
             </div>
           )}
-          <p className="max-w-3xl whitespace-pre-line text-sm leading-relaxed text-slate-700">{event.description}</p>
+          <p className="max-w-3xl whitespace-pre-line text-sm leading-relaxed text-stone-700">{event.description}</p>
           <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
             {details.map((detail) => (
               <div key={detail.label} className="flex items-start gap-3">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500" aria-hidden="true">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-stone-500" aria-hidden="true">
                   <detail.icon className="size-4" />
                 </span>
                 <div className="min-w-0">
-                  <dt className="text-xs font-medium text-slate-500">{detail.label}</dt>
-                  <dd className="mt-0.5 break-words text-sm font-medium text-slate-900">{detail.value}</dd>
+                  <dt className="text-xs font-medium text-stone-500">{detail.label}</dt>
+                  <dd className="mt-0.5 break-words text-sm font-medium text-stone-900">{detail.value}</dd>
                 </div>
               </div>
             ))}

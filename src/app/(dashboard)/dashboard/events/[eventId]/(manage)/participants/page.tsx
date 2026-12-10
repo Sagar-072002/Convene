@@ -49,8 +49,8 @@ export default async function ParticipantsPage({ params, searchParams }: Partici
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">Participants</h2>
-          <p className="text-sm text-slate-500">
+          <h2 className="text-lg font-semibold text-stone-900">Participants</h2>
+          <p className="text-sm text-stone-500">
             {total} {total === 1 ? "person" : "people"}
             {filterQuery ? " match your filters" : " registered"}
           </p>

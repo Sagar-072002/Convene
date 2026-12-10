@@ -10,11 +10,11 @@ const BASE =
   "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50";
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 active:bg-indigo-800",
-  secondary: "bg-white text-slate-700 shadow-sm ring-1 ring-slate-300 hover:bg-slate-50 active:bg-slate-100",
-  ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
-  danger: "bg-red-600 text-white shadow-sm hover:bg-red-700 active:bg-red-800",
-  "danger-outline": "bg-white text-red-700 shadow-sm ring-1 ring-red-200 hover:bg-red-50",
+  primary: "bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800",
+  secondary: "bg-white text-stone-800 ring-1 ring-inset ring-stone-300 hover:bg-stone-50 active:bg-stone-100",
+  ghost: "text-stone-600 hover:bg-stone-200/60 hover:text-stone-900",
+  danger: "bg-red-600 text-white hover:bg-red-700 active:bg-red-800",
+  "danger-outline": "bg-white text-red-700 ring-1 ring-inset ring-red-200 hover:bg-red-50",
 };
 
 const SIZES: Record<ButtonSize, string> = {

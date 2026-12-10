@@ -17,7 +17,7 @@ export function TextInput({ label, value, onChange, maxLength, placeholder }: Ba
   const id = useId();
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-xs font-medium text-slate-600">
+      <label htmlFor={id} className="block text-xs font-medium text-stone-600">
         {label}
       </label>
       <input
@@ -26,7 +26,7 @@ export function TextInput({ label, value, onChange, maxLength, placeholder }: Ba
         maxLength={maxLength}
         placeholder={placeholder}
         onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.target.value)}
-        className={cn(INPUT_BASE, "h-9 border-slate-300")}
+        className={cn(INPUT_BASE, "h-9 border-stone-300")}
       />
     </div>
   );
@@ -36,7 +36,7 @@ export function TextArea({ label, value, onChange, maxLength, placeholder, rows 
   const id = useId();
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-xs font-medium text-slate-600">
+      <label htmlFor={id} className="block text-xs font-medium text-stone-600">
         {label}
       </label>
       <textarea
@@ -46,7 +46,7 @@ export function TextArea({ label, value, onChange, maxLength, placeholder, rows 
         maxLength={maxLength}
         placeholder={placeholder}
         onChange={(event: ChangeEvent<HTMLTextAreaElement>) => onChange(event.target.value)}
-        className={cn(INPUT_BASE, "py-2 border-slate-300")}
+        className={cn(INPUT_BASE, "py-2 border-stone-300")}
       />
     </div>
   );

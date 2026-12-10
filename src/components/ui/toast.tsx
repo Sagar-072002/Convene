@@ -48,13 +48,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={toast.id}
             role={toast.kind === "error" ? "alert" : "status"}
             className={cn(
-              "pointer-events-auto flex w-full max-w-sm animate-slide-up items-start gap-3 rounded-xl border bg-white p-3.5 shadow-lg",
+              "pointer-events-auto flex w-full max-w-sm animate-slide-up items-start gap-3 rounded-lg border bg-white p-3.5 shadow-lg",
               toast.kind === "success" ? "border-emerald-200" : "border-red-200",
             )}
           >
             {toast.kind === "success" ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-600" aria-hidden="true" /> : <CircleAlert className="mt-0.5 size-5 shrink-0 text-red-600" aria-hidden="true" />}
-            <p className="flex-1 text-sm text-slate-800">{toast.message}</p>
-            <button type="button" onClick={() => dismiss(toast.id)} aria-label="Dismiss notification" className="rounded p-0.5 text-slate-400 hover:text-slate-700">
+            <p className="flex-1 text-sm text-stone-800">{toast.message}</p>
+            <button type="button" onClick={() => dismiss(toast.id)} aria-label="Dismiss notification" className="rounded p-0.5 text-stone-400 hover:text-stone-700">
               <X className="size-4" />
             </button>
           </div>

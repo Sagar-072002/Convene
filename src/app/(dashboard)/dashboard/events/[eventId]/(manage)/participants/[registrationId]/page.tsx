@@ -35,7 +35,7 @@ export default async function ParticipantDetailPage({ params }: { params: Promis
 
   return (
     <div className="space-y-5">
-      <Link href={`/dashboard/events/${event.id}/participants`} className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900">
+      <Link href={`/dashboard/events/${event.id}/participants`} className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 hover:text-stone-900">
         <ArrowLeft className="size-4" aria-hidden="true" />
         All participants
       </Link>
@@ -44,8 +44,8 @@ export default async function ParticipantDetailPage({ params }: { params: Promis
         <div className="flex flex-wrap items-center gap-4 p-5">
           <Avatar name={participant.fullName} size="lg" />
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-xl font-semibold text-slate-900">{participant.fullName}</h2>
-            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
+            <h2 className="truncate text-xl font-semibold text-stone-900">{participant.fullName}</h2>
+            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-stone-500">
               <span className="inline-flex items-center gap-1.5">
                 <Mail className="size-3.5" aria-hidden="true" />
                 {participant.email}
@@ -63,7 +63,7 @@ export default async function ParticipantDetailPage({ params }: { params: Promis
               <Ticket className="size-3" aria-hidden="true" />
               {participant.ticketCategory.name}
             </Badge>
-            <p className="mt-1.5 font-mono text-xs text-slate-500">{participant.registrationCode}</p>
+            <p className="mt-1.5 font-mono text-xs text-stone-500">{participant.registrationCode}</p>
           </div>
         </div>
       </Card>
@@ -73,8 +73,8 @@ export default async function ParticipantDetailPage({ params }: { params: Promis
         <dl className="grid gap-x-8 gap-y-5 p-5 sm:grid-cols-2">
           {fields.map((field) => (
             <div key={field.id}>
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{field.label}</dt>
-              <dd className="mt-1 whitespace-pre-line break-words text-sm text-slate-900">{formatAnswer(answers[field.id])}</dd>
+              <dt className="text-xs font-medium uppercase tracking-wide text-stone-500">{field.label}</dt>
+              <dd className="mt-1 whitespace-pre-line break-words text-sm text-stone-900">{formatAnswer(answers[field.id])}</dd>
             </div>
           ))}
         </dl>

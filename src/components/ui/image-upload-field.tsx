@@ -55,27 +55,27 @@ export function ImageUploadField({ name, label, maxSizeMb, hint, currentUrl, err
 
   return (
     <div className="space-y-1.5">
-      <span className="block text-sm font-medium text-slate-700">
-        {label} <span className="font-normal text-slate-400">(optional)</span>
+      <span className="block text-sm font-medium text-stone-700">
+        {label} <span className="font-normal text-stone-400">(optional)</span>
       </span>
       <label
         htmlFor={name}
         className={cn(
           "group flex cursor-pointer items-center gap-4 rounded-xl border-2 border-dashed p-4 transition-colors",
-          errorMessage ? "border-red-300 bg-red-50/40" : "border-slate-300 bg-slate-50/50 hover:border-indigo-400 hover:bg-indigo-50/40",
+          errorMessage ? "border-red-300 bg-red-50/40" : "border-stone-300 bg-stone-50/50 hover:border-brand-400 hover:bg-brand-50/40",
         )}
       >
         {shownUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- local blob preview or already-saved upload
-          <img src={shownUrl} alt="Selected preview" className="size-16 shrink-0 rounded-lg object-cover ring-1 ring-slate-200" />
+          <img src={shownUrl} alt="Selected preview" className="size-16 shrink-0 rounded-lg object-cover ring-1 ring-stone-200" />
         ) : (
-          <span className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-white text-slate-400 ring-1 ring-slate-200 group-hover:text-indigo-500" aria-hidden="true">
+          <span className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-white text-stone-400 ring-1 ring-stone-200 group-hover:text-brand-500" aria-hidden="true">
             <ImagePlus className="size-6" />
           </span>
         )}
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-medium text-slate-800">{fileName ?? (currentUrl ? "Replace image" : "Choose an image")}</span>
-          <span className="block text-xs text-slate-500">{hint ?? `PNG, JPG or WebP, up to ${maxSizeMb} MB`}</span>
+          <span className="block text-sm font-medium text-stone-800">{fileName ?? (currentUrl ? "Replace image" : "Choose an image")}</span>
+          <span className="block text-xs text-stone-500">{hint ?? `PNG, JPG or WebP, up to ${maxSizeMb} MB`}</span>
         </span>
         {previewUrl && (
           <button
@@ -85,7 +85,7 @@ export function ImageUploadField({ name, label, maxSizeMb, hint, currentUrl, err
               clearSelection();
             }}
             aria-label="Remove selected image"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-slate-700"
+            className="rounded-lg p-1.5 text-stone-400 hover:bg-white hover:text-stone-700"
           >
             <X className="size-4" />
           </button>

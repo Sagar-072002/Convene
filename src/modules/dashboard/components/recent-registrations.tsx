@@ -12,18 +12,18 @@ export function RecentRegistrations({ registrations }: { registrations: RecentRe
   }
 
   return (
-    <ul className="-my-1 divide-y divide-slate-100">
+    <ul className="-my-1 divide-y divide-stone-100">
       {registrations.map((registration) => (
         <li key={registration.id} className="flex items-center gap-3 py-3">
           <Avatar name={registration.fullName} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-slate-900">{registration.fullName}</p>
-            <p className="truncate text-xs text-slate-500">{registration.eventName}</p>
+            <p className="truncate text-sm font-medium text-stone-900">{registration.fullName}</p>
+            <p className="truncate text-xs text-stone-500">{registration.eventName}</p>
           </div>
           <Badge tone="brand" className="hidden sm:inline-flex">
             {registration.ticketCategoryName}
           </Badge>
-          <time dateTime={registration.createdAt.toISOString()} className="w-24 shrink-0 text-right text-xs text-slate-500">
+          <time dateTime={registration.createdAt.toISOString()} className="w-24 shrink-0 text-right text-xs text-stone-500">
             {formatRelativeTime(registration.createdAt)}
           </time>
         </li>

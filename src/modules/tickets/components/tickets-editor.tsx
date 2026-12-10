@@ -93,13 +93,13 @@ export function TicketsEditor({ eventId, initialCategories, initialSettings }: T
     });
   }
 
-  const dateInput = cn(INPUT_BASE, "h-10 border-slate-300");
+  const dateInput = cn(INPUT_BASE, "h-10 border-stone-300");
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900">Tickets and capacity</h2>
-        <p className="text-sm text-slate-500">All registrations are free. Categories decide who can register and how many seats each has.</p>
+        <h2 className="text-lg font-semibold text-stone-900">Tickets and capacity</h2>
+        <p className="text-sm text-stone-500">All registrations are free. Categories decide who can register and how many seats each has.</p>
       </div>
 
       <Alert message={error} />
@@ -117,15 +117,15 @@ export function TicketsEditor({ eventId, initialCategories, initialSettings }: T
           {categories.map((category) => {
             const locked = category.registered > 0;
             return (
-              <li key={category.id} className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-3">
+              <li key={category.id} className="flex flex-wrap items-end gap-3 rounded-xl border border-stone-200 bg-stone-50/50 p-3">
                 <div className="min-w-48 flex-1">
                   <TextInput label="Category name" value={category.name} maxLength={60} placeholder="e.g. General, Student pass, VIP" onChange={(name) => updateCategory(category.id, { name })} />
                 </div>
                 <div className="w-32">
                   <TextInput label="Seats" value={category.quantity} onChange={(quantity) => updateCategory(category.id, { quantity })} />
                 </div>
-                <div className="pb-2 text-xs text-slate-500">
-                  <span className="font-semibold text-slate-700">{category.registered}</span> registered
+                <div className="pb-2 text-xs text-stone-500">
+                  <span className="font-semibold text-stone-700">{category.registered}</span> registered
                 </div>
                 <button
                   type="button"
@@ -133,7 +133,7 @@ export function TicketsEditor({ eventId, initialCategories, initialSettings }: T
                   title={locked ? "Categories with registrations cannot be removed" : undefined}
                   aria-label={`Remove ${category.name || "category"}`}
                   onClick={() => setCategories((current) => current.filter((candidate) => candidate.id !== category.id))}
-                  className="mb-0.5 rounded-md p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
+                  className="mb-0.5 rounded-md p-2 text-stone-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
                 >
                   <Trash2 className="size-4" />
                 </button>
@@ -151,22 +151,22 @@ export function TicketsEditor({ eventId, initialCategories, initialSettings }: T
           {isClient ? (
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1">
-                <label htmlFor="registration-start" className="block text-xs font-medium text-slate-600">
+                <label htmlFor="registration-start" className="block text-xs font-medium text-stone-600">
                   Registration opens (optional)
                 </label>
                 <input id="registration-start" type="datetime-local" value={registrationStart} onChange={(event) => setRegistrationStart(event.target.value)} className={dateInput} />
               </div>
               <div className="space-y-1">
-                <label htmlFor="registration-end" className="block text-xs font-medium text-slate-600">
+                <label htmlFor="registration-end" className="block text-xs font-medium text-stone-600">
                   Registration closes (optional)
                 </label>
                 <input id="registration-end" type="datetime-local" value={registrationEnd} onChange={(event) => setRegistrationEnd(event.target.value)} className={dateInput} />
               </div>
             </div>
           ) : (
-            <div className="h-16 animate-pulse rounded-lg bg-slate-100" aria-hidden="true" />
+            <div className="h-16 animate-pulse rounded-lg bg-stone-100" aria-hidden="true" />
           )}
-          <p className="text-xs text-slate-500">Times use your browser&apos;s timezone.</p>
+          <p className="text-xs text-stone-500">Times use your browser&apos;s timezone.</p>
         </div>
       </SectionCard>
 

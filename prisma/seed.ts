@@ -294,7 +294,7 @@ function buildLandingPage(event: EventSpec, contactEmail: string): LandingPageCo
     { id: `${event.slug}-contact`, type: "CONTACT", title: "Contact Information", content: { email: contactEmail, phone: "+919876543210", note: "Questions? We reply within one working day." } },
   );
 
-  const colors = ["#4f46e5", "#059669", "#db2777", "#d97706"];
+  const colors = ["#008080", "#059669", "#db2777", "#d97706"];
   return landingPageConfigSchema.parse({
     template: "classic",
     hero: { heading: event.name, subheading: event.description.slice(0, 120), imageUrl: "" },

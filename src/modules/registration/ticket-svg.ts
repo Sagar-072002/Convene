@@ -32,8 +32,8 @@ export function buildTicketSvg(data: TicketData): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="Arial, Helvetica, sans-serif">
   <rect width="${WIDTH}" height="${HEIGHT}" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-  <rect width="${WIDTH}" height="64" rx="18" fill="#4f46e5"/>
-  <rect y="40" width="${WIDTH}" height="24" fill="#4f46e5"/>
+  <rect width="${WIDTH}" height="64" rx="18" fill="#008080"/>
+  <rect y="40" width="${WIDTH}" height="24" fill="#008080"/>
   <text x="32" y="40" font-size="22" font-weight="bold" fill="#ffffff">${text(data.eventName, 42)}</text>
   <text x="32" y="106" font-size="12" fill="#64748b">ATTENDEE</text>
   <text x="32" y="130" font-size="22" font-weight="bold" fill="#0f172a">${text(data.fullName, 30)}</text>

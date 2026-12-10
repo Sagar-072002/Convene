@@ -61,8 +61,8 @@ export function DangerZone({ eventId, eventName, isCancelled, registrationCount 
         {!isCancelled && (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-medium text-slate-900">Cancel this event</p>
-              <p className="text-xs text-slate-500">Hides it from the public. Registrations are kept. This cannot be undone.</p>
+              <p className="text-sm font-medium text-stone-900">Cancel this event</p>
+              <p className="text-xs text-stone-500">Hides it from the public. Registrations are kept. This cannot be undone.</p>
             </div>
             <Button type="button" variant="danger-outline" isLoading={isPending} onClick={cancelEvent}>
               Cancel event
@@ -70,20 +70,20 @@ export function DangerZone({ eventId, eventName, isCancelled, registrationCount 
           </div>
         )}
 
-        <div className={cn("space-y-3", !isCancelled && "border-t border-slate-100 pt-5")}>
+        <div className={cn("space-y-3", !isCancelled && "border-t border-stone-100 pt-5")}>
           <div>
-            <p className="text-sm font-medium text-slate-900">Delete this event</p>
-            <p className="text-xs text-slate-500">
+            <p className="text-sm font-medium text-stone-900">Delete this event</p>
+            <p className="text-xs text-stone-500">
               Permanently removes the event
               {registrationCount > 0 ? ` and its ${registrationCount} registration${registrationCount === 1 ? "" : "s"}` : ""}, along with its page, form and tickets.
             </p>
           </div>
           <div>
-            <label htmlFor="delete-confirmation" className="mb-1.5 block text-xs font-medium text-slate-600">
-              Type <span className="font-semibold text-slate-900">{eventName}</span> to confirm
+            <label htmlFor="delete-confirmation" className="mb-1.5 block text-xs font-medium text-stone-600">
+              Type <span className="font-semibold text-stone-900">{eventName}</span> to confirm
             </label>
             <div className="flex flex-wrap gap-2">
-              <input id="delete-confirmation" value={confirmationName} onChange={(event) => setConfirmationName(event.target.value)} className={cn(INPUT_BASE, "h-10 min-w-0 flex-1 border-slate-300 focus:border-red-500 focus:ring-red-500/15")} />
+              <input id="delete-confirmation" value={confirmationName} onChange={(event) => setConfirmationName(event.target.value)} className={cn(INPUT_BASE, "h-10 min-w-0 flex-1 border-stone-300 focus:border-red-500 focus:ring-red-500/15")} />
               <Button type="button" variant="danger" disabled={isPending || confirmationName !== eventName} onClick={deleteEvent}>
                 Delete event
               </Button>

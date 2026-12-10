@@ -41,9 +41,9 @@ export default async function DashboardPage() {
 
       <div className="space-y-6">
         <div className="grid gap-4 sm:grid-cols-3">
-          <StatCard label="Total events" value={stats.totalEvents} icon={CalendarDays} tone="indigo" hint="All events you have created" />
-          <StatCard label="Active events" value={stats.activeEvents} icon={Radio} tone="emerald" hint="Published and still upcoming" />
-          <StatCard label="Total registrations" value={stats.totalRegistrations} icon={Users} tone="sky" hint="Across every event" />
+          <StatCard label="Total events" value={stats.totalEvents} icon={CalendarDays} hint="All events you have created" />
+          <StatCard label="Active events" value={stats.activeEvents} icon={Radio} hint="Published and still upcoming" />
+          <StatCard label="Total registrations" value={stats.totalRegistrations} icon={Users} hint="Across every event" />
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
@@ -51,7 +51,7 @@ export default async function DashboardPage() {
             title="Upcoming events"
             description="Your next events, soonest first"
             action={
-              <Link href="/dashboard/events" className="text-xs font-semibold text-indigo-600 hover:text-indigo-700">
+              <Link href="/dashboard/events" className="text-xs font-semibold text-brand-600 hover:text-brand-700">
                 View all
               </Link>
             }

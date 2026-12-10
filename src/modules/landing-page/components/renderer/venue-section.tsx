@@ -7,7 +7,7 @@ export function VenueSection({ section }: { section: SectionOfType<"VENUE"> }) {
   const { details, mapUrl } = section.content;
   return (
     <SectionWrapper title={section.title}>
-      <div className="flex flex-col gap-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:flex-row sm:items-start">
+      <div className="flex flex-col gap-5 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:flex-row sm:items-start">
         <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[var(--brand)] text-[var(--on-brand)]" aria-hidden="true">
           <MapPin className="size-6" />
         </span>

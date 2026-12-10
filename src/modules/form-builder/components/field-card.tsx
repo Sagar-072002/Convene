@@ -35,7 +35,7 @@ function parseOptionalNumber(value: string): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-const ICON_BUTTON = "rounded-md p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-30 disabled:hover:bg-transparent";
+const ICON_BUTTON = "rounded-md p-1.5 text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900 disabled:opacity-30 disabled:hover:bg-transparent";
 
 export function FieldCard({ field, isFirst, isLast, onChange, onMove, onRemove }: FieldCardProps) {
   // Name and email are always needed to identify a registration, so they stay required and fixed.
@@ -47,9 +47,9 @@ export function FieldCard({ field, isFirst, isLast, onChange, onMove, onRemove }
   const setValidation = (patch: Partial<FormFieldConfig["validation"]>) => onChange({ ...field, validation: { ...field.validation, ...patch } });
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="rounded-xl border border-stone-200 bg-white shadow-sm">
       <div className="flex items-start gap-3 p-4">
-        <span className="mt-6 flex size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600" aria-hidden="true">
+        <span className="mt-6 flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600" aria-hidden="true">
           <Icon className="size-4" />
         </span>
         <div className="min-w-0 flex-1 space-y-3">
@@ -57,7 +57,7 @@ export function FieldCard({ field, isFirst, isLast, onChange, onMove, onRemove }
 
           <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
             <div className="space-y-1">
-              <label htmlFor={`type-${field.id}`} className="block text-xs font-medium text-slate-600">
+              <label htmlFor={`type-${field.id}`} className="block text-xs font-medium text-stone-600">
                 Field type
               </label>
               <select
@@ -68,7 +68,7 @@ export function FieldCard({ field, isFirst, isLast, onChange, onMove, onRemove }
                   const type = event.target.value as FieldType;
                   onChange({ ...field, type, options: CHOICE_TYPES.includes(type) && field.options.length === 0 ? ["Option 1", "Option 2"] : field.options });
                 }}
-                className={cn(INPUT_BASE, "h-9 w-44 border-slate-300")}
+                className={cn(INPUT_BASE, "h-9 w-44 border-stone-300")}
               >
                 {FIELD_TYPES.map((type) => (
                   <option key={type} value={type}>
@@ -81,7 +81,7 @@ export function FieldCard({ field, isFirst, isLast, onChange, onMove, onRemove }
               <Toggle checked={field.required} disabled={isLocked} onChange={(required) => onChange({ ...field, required })} label={`${field.label} is required`} description={isLocked ? "Required (always)" : "Required"} />
             </div>
             {isLocked && (
-              <span className="inline-flex items-center gap-1 pb-1.5 text-xs text-slate-500">
+              <span className="inline-flex items-center gap-1 pb-1.5 text-xs text-stone-500">
                 <Lock className="size-3" aria-hidden="true" />
                 Needed to identify registrations
               </span>
@@ -90,10 +90,10 @@ export function FieldCard({ field, isFirst, isLast, onChange, onMove, onRemove }
 
           {isChoice && (
             <div className="space-y-1">
-              <label htmlFor={`options-${field.id}`} className="block text-xs font-medium text-slate-600">
-                Options <span className="font-normal text-slate-400">(one per line, at least 2)</span>
+              <label htmlFor={`options-${field.id}`} className="block text-xs font-medium text-stone-600">
+                Options <span className="font-normal text-stone-400">(one per line, at least 2)</span>
               </label>
-              <textarea id={`options-${field.id}`} rows={4} value={field.options.join("\n")} onChange={(event) => onChange({ ...field, options: event.target.value.split("\n") })} className={cn(INPUT_BASE, "border-slate-300 py-2")} />
+              <textarea id={`options-${field.id}`} rows={4} value={field.options.join("\n")} onChange={(event) => onChange({ ...field, options: event.target.value.split("\n") })} className={cn(INPUT_BASE, "border-stone-300 py-2")} />
             </div>
           )}
 

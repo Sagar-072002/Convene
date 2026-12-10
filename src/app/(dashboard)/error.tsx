@@ -20,8 +20,8 @@ export default function DashboardError({ error, reset }: DashboardErrorProps) {
       <span className="flex size-14 items-center justify-center rounded-2xl bg-red-50 text-red-500" aria-hidden="true">
         <WifiOff className="size-7" />
       </span>
-      <h1 className="text-xl font-semibold text-slate-900">We could not load this page</h1>
-      <p className="text-sm text-slate-500">There was a problem reaching the server. Check your connection and try again.</p>
+      <h1 className="text-xl font-semibold text-stone-900">We could not load this page</h1>
+      <p className="text-sm text-stone-500">There was a problem reaching the server. Check your connection and try again.</p>
       <Button type="button" onClick={reset} className="mt-2" leftIcon={<RefreshCw className="size-4" />}>
         Try again
       </Button>

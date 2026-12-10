@@ -16,8 +16,8 @@ export function SearchForm({ action, defaultValue, placeholder }: SearchFormProp
       <label htmlFor="admin-search" className="sr-only">
         Search
       </label>
-      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-      <input id="admin-search" name="q" defaultValue={defaultValue} maxLength={100} placeholder={placeholder} className={cn(INPUT_BASE, "h-10 border-slate-300 pl-9")} />
+      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+      <input id="admin-search" name="q" defaultValue={defaultValue} maxLength={100} placeholder={placeholder} className={cn(INPUT_BASE, "h-10 border-stone-300 pl-9")} />
     </form>
   );
 }

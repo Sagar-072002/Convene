@@ -20,7 +20,7 @@ export function EventNav({ eventId }: { eventId: string }) {
   const base = `/dashboard/events/${eventId}`;
 
   return (
-    <nav aria-label="Event sections" className="-mx-4 mb-6 overflow-x-auto border-b border-slate-200 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+    <nav aria-label="Event sections" className="-mx-4 mb-6 overflow-x-auto border-b border-stone-200 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
       <ul className="flex min-w-max gap-1">
         {NAV_ITEMS.map((item) => {
           const href = `${base}${item.href}`;
@@ -32,7 +32,7 @@ export function EventNav({ eventId }: { eventId: string }) {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "-mb-px flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-medium transition-colors",
-                  active ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-900",
+                  active ? "border-brand-600 text-brand-700" : "border-transparent text-stone-500 hover:border-stone-300 hover:text-stone-900",
                 )}
               >
                 <item.icon className="size-4" aria-hidden="true" />

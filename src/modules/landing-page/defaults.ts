@@ -56,7 +56,7 @@ export function createDefaultLandingPage(event: DefaultsSource): LandingPageConf
   return {
     template: "classic",
     hero: { heading: event.name, subheading: "", imageUrl: "" },
-    theme: { primaryColor: "#4f46e5", font: "sans", appearance: "light" },
+    theme: { primaryColor: "#008080", font: "sans", appearance: "light" },
     sections: [about, createSection("SCHEDULE"), createSection("VENUE"), contact],
   };
 }

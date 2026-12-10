@@ -7,7 +7,7 @@ function validConfig() {
   return {
     template: "classic",
     hero: { heading: "Heading", subheading: "", imageUrl: "" },
-    theme: { primaryColor: "#4f46e5", font: "sans", appearance: "light" },
+    theme: { primaryColor: "#008080", font: "sans", appearance: "light" },
     sections: [{ id: "a", type: "SPONSORS", title: "Sponsors", content: { items: [{ name: "Acme", websiteUrl: "https://acme.example", logoUrl: "" }] } }],
   };
 }

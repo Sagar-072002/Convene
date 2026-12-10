@@ -131,3 +131,13 @@ export async function getEventStatusCounts(organizationId: string): Promise<Reco
   for (const row of rows) counts[row.status] = row._count._all;
   return counts;
 }
+
+/** Lightweight event list for the Ctrl+K quick switcher. */
+export function getEventsForSearch(organizationId: string) {
+  return prisma.event.findMany({
+    where: { organizationId },
+    orderBy: { updatedAt: "desc" },
+    take: 50,
+    select: { id: true, name: true, status: true },
+  });
+}

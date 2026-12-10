@@ -20,16 +20,16 @@ export function ItemListEditor<T>({ items, onChange, createItem, renderItem, add
   return (
     <div className="space-y-3">
       {items.map((item, index) => (
-        <div key={index} className="space-y-3 rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+        <div key={index} className="space-y-3 rounded-lg border border-stone-200 bg-white p-3 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <span className="text-xs font-semibold uppercase tracking-wide text-stone-500">
               {itemLabel} {index + 1}
             </span>
             <button
               type="button"
               onClick={() => onChange(items.filter((_, itemIndex) => itemIndex !== index))}
               aria-label={`Remove ${itemLabel} ${index + 1}`}
-              className="rounded-md p-1 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+              className="rounded-md p-1 text-stone-400 transition-colors hover:bg-red-50 hover:text-red-600"
             >
               <Trash2 className="size-4" />
             </button>
