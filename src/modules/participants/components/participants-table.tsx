@@ -1,7 +1,10 @@
+import { SearchX, Users } from "lucide-react";
 import Link from "next/link";
 
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatRelativeTime } from "@/lib/format";
 
 interface ParticipantRow {
   id: string;
@@ -21,39 +24,53 @@ interface ParticipantsTableProps {
 
 export function ParticipantsTable({ eventId, participants, hasFilters }: ParticipantsTableProps) {
   if (participants.length === 0) {
-    return <EmptyState message={hasFilters ? "No participants match these filters." : "No one has registered yet."} />;
+    return hasFilters ? (
+      <EmptyState icon={SearchX} title="No participants match" message="No participants match these filters. Try widening the date range or clearing the search." />
+    ) : (
+      <EmptyState icon={Users} title="No registrations yet" message="Once people register through your public page, they will appear here." />
+    );
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
-      <table className="min-w-full divide-y divide-slate-200 text-sm">
-        <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-          <tr>
-            <th scope="col" className="px-4 py-3">Name</th>
-            <th scope="col" className="px-4 py-3">Email</th>
-            <th scope="col" className="hidden px-4 py-3 md:table-cell">Phone</th>
-            <th scope="col" className="px-4 py-3">Ticket</th>
-            <th scope="col" className="hidden px-4 py-3 lg:table-cell">Registered</th>
-            <th scope="col" className="px-4 py-3">ID</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-100">
-          {participants.map((participant) => (
-            <tr key={participant.id} className="hover:bg-slate-50">
-              <td className="px-4 py-3 font-medium text-slate-900">
-                <Link href={`/dashboard/events/${eventId}/participants/${participant.id}`} className="text-indigo-700 hover:underline">
-                  {participant.fullName}
-                </Link>
-              </td>
-              <td className="px-4 py-3 text-slate-700">{participant.email}</td>
-              <td className="hidden px-4 py-3 text-slate-700 md:table-cell">{participant.phone ?? "-"}</td>
-              <td className="px-4 py-3 text-slate-700">{participant.ticketCategory.name}</td>
-              <td className="hidden px-4 py-3 text-slate-700 lg:table-cell">{formatDateTime(participant.createdAt)}</td>
-              <td className="px-4 py-3 font-mono text-xs text-slate-600">{participant.registrationCode}</td>
+    <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+      <div className="overflow-x-auto">
+        <table className="min-w-full text-sm">
+          <thead className="border-b border-slate-200 bg-slate-50/80 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <tr>
+              <th scope="col" className="px-4 py-3">Participant</th>
+              <th scope="col" className="hidden px-4 py-3 md:table-cell">Phone</th>
+              <th scope="col" className="px-4 py-3">Ticket</th>
+              <th scope="col" className="hidden px-4 py-3 lg:table-cell">Registered</th>
+              <th scope="col" className="hidden px-4 py-3 sm:table-cell">ID</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {participants.map((participant) => (
+              <tr key={participant.id} className="transition-colors hover:bg-slate-50/70">
+                <td className="px-4 py-3">
+                  <Link href={`/dashboard/events/${eventId}/participants/${participant.id}`} className="group flex items-center gap-3">
+                    <Avatar name={participant.fullName} />
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium text-slate-900 group-hover:text-indigo-700">{participant.fullName}</span>
+                      <span className="block truncate text-xs text-slate-500">{participant.email}</span>
+                    </span>
+                  </Link>
+                </td>
+                <td className="hidden px-4 py-3 text-slate-600 md:table-cell">{participant.phone ?? "—"}</td>
+                <td className="px-4 py-3">
+                  <Badge tone="brand">{participant.ticketCategory.name}</Badge>
+                </td>
+                <td className="hidden px-4 py-3 text-slate-600 lg:table-cell">
+                  <time dateTime={participant.createdAt.toISOString()} title={formatDateTime(participant.createdAt)}>
+                    {formatRelativeTime(participant.createdAt)}
+                  </time>
+                </td>
+                <td className="hidden px-4 py-3 font-mono text-xs text-slate-500 sm:table-cell">{participant.registrationCode}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

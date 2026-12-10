@@ -1,6 +1,8 @@
+import { Download } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
+import { buttonClasses } from "@/components/ui/button";
 import { AUTH_ROUTES } from "@/lib/auth/constants";
 import { getCurrentOrganization } from "@/lib/auth/session";
 import { parseParticipantFilters } from "@/lib/validations/participant-filters";
@@ -46,13 +48,15 @@ export default async function ParticipantsPage({ params, searchParams }: Partici
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold text-slate-900">
-          Participants <span className="text-base font-normal text-slate-500">({total})</span>
-        </h2>
-        <a
-          href={`${basePath}/export${filterQuery ? `?${filterQuery}` : ""}`}
-          className="rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"
-        >
+        <div>
+          <h2 className="text-lg font-semibold text-slate-900">Participants</h2>
+          <p className="text-sm text-slate-500">
+            {total} {total === 1 ? "person" : "people"}
+            {filterQuery ? " match your filters" : " registered"}
+          </p>
+        </div>
+        <a href={`${basePath}/export${filterQuery ? `?${filterQuery}` : ""}`} className={buttonClasses({ variant: "secondary" })}>
+          <Download className="size-4" aria-hidden="true" />
           Export CSV
         </a>
       </div>

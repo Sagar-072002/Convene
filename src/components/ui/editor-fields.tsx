@@ -3,7 +3,7 @@
 import { useId, type ChangeEvent } from "react";
 
 import { cn } from "@/lib/cn";
-import { INPUT_BASE } from "./form-field";
+import { INPUT_BASE } from "./input-styles";
 
 interface BaseFieldProps {
   label: string;

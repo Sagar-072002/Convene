@@ -1,7 +1,11 @@
+import { ArrowLeft, Mail, Phone, Ticket } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardHeader } from "@/components/ui/card";
 import { AUTH_ROUTES } from "@/lib/auth/constants";
 import { getCurrentOrganization } from "@/lib/auth/session";
 import { formatDateTime } from "@/lib/format";
@@ -29,32 +33,52 @@ export default async function ParticipantDetailPage({ params }: { params: Promis
   const fields = await getFormFields(event.id);
   const answers = (participant.answers ?? {}) as Record<string, unknown>;
 
-  const summary: [string, string][] = [
-    ["Registration ID", participant.registrationCode],
-    ["Ticket category", participant.ticketCategory.name],
-    ["Registered at", formatDateTime(participant.createdAt)],
-  ];
-
   return (
-    <div className="space-y-4">
-      <Link href={`/dashboard/events/${event.id}/participants`} className="text-sm font-medium text-indigo-600 hover:underline">
-        ← All participants
+    <div className="space-y-5">
+      <Link href={`/dashboard/events/${event.id}/participants`} className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900">
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        All participants
       </Link>
-      <h2 className="text-xl font-semibold text-slate-900">{participant.fullName}</h2>
-      <dl className="grid gap-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:grid-cols-2">
-        {summary.map(([label, value]) => (
-          <div key={label}>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</dt>
-            <dd className="mt-1 break-words text-sm text-slate-900">{value}</dd>
+
+      <Card>
+        <div className="flex flex-wrap items-center gap-4 p-5">
+          <Avatar name={participant.fullName} size="lg" />
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-xl font-semibold text-slate-900">{participant.fullName}</h2>
+            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
+              <span className="inline-flex items-center gap-1.5">
+                <Mail className="size-3.5" aria-hidden="true" />
+                {participant.email}
+              </span>
+              {participant.phone && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Phone className="size-3.5" aria-hidden="true" />
+                  {participant.phone}
+                </span>
+              )}
+            </div>
           </div>
-        ))}
-        {fields.map((field) => (
-          <div key={field.id}>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{field.label}</dt>
-            <dd className="mt-1 whitespace-pre-line break-words text-sm text-slate-900">{formatAnswer(answers[field.id])}</dd>
+          <div className="text-right">
+            <Badge tone="brand">
+              <Ticket className="size-3" aria-hidden="true" />
+              {participant.ticketCategory.name}
+            </Badge>
+            <p className="mt-1.5 font-mono text-xs text-slate-500">{participant.registrationCode}</p>
           </div>
-        ))}
-      </dl>
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader title="Registration details" description={`Submitted ${formatDateTime(participant.createdAt)}`} />
+        <dl className="grid gap-x-8 gap-y-5 p-5 sm:grid-cols-2">
+          {fields.map((field) => (
+            <div key={field.id}>
+              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{field.label}</dt>
+              <dd className="mt-1 whitespace-pre-line break-words text-sm text-slate-900">{formatAnswer(answers[field.id])}</dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
     </div>
   );
 }

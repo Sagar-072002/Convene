@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { INPUT_BASE } from "@/components/ui/form-field";
+import { INPUT_BASE } from "@/components/ui/input-styles";
 import { AUTH_ROUTES } from "@/lib/auth/constants";
 import { getCurrentOrganization } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";

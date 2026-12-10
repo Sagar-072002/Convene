@@ -18,14 +18,20 @@ export default async function EditEventPage({ params }: { params: Promise<{ even
   if (!event) notFound();
 
   if (event.status === "CANCELLED" || event.status === "TAKEN_DOWN") {
-    return <p className="rounded-xl bg-white p-5 text-sm text-slate-600 shadow-sm ring-1 ring-slate-200">This event is {event.status === "CANCELLED" ? "cancelled" : "taken down"} and can no longer be edited.</p>;
+    return (
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-6 text-sm text-slate-600 shadow-sm">
+        This event is {event.status === "CANCELLED" ? "cancelled" : "taken down"} and can no longer be edited.
+      </div>
+    );
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <h2 className="text-xl font-semibold text-slate-900">Edit event details</h2>
-      <p className="text-sm text-slate-600">The public link stays the same when you change the name.</p>
-      <div className="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-6">
+    <div className="mx-auto max-w-3xl space-y-4">
+      <div>
+        <h2 className="text-lg font-semibold text-slate-900">Edit event details</h2>
+        <p className="text-sm text-slate-500">The public link stays the same when you change the name.</p>
+      </div>
+      <div>
         <EventForm
           action={updateEventAction.bind(null, event.id)}
           submitLabel="Save changes"

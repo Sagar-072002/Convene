@@ -6,7 +6,7 @@ import { useState, useTransition } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { INPUT_BASE } from "@/components/ui/form-field";
+import { INPUT_BASE } from "@/components/ui/input-styles";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { changeEventStatusAction } from "@/modules/publishing/actions";
