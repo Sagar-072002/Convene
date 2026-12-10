@@ -77,3 +77,13 @@ export async function getRecentRegistrations(organizationId: string): Promise<Re
     ticketCategoryName: ticketCategory.name,
   }));
 }
+
+/** Every event of the organization, soonest first. */
+export async function getAllEvents(organizationId: string): Promise<EventSummary[]> {
+  const events = await prisma.event.findMany({
+    where: { organizationId },
+    orderBy: { date: "desc" },
+    select: eventSummarySelect,
+  });
+  return events.map(toEventSummary);
+}

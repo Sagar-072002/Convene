@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { startTransition, useActionState, type FormEvent } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -13,10 +13,17 @@ import { INITIAL_FORM_STATE } from "@/types/form";
 
 export function RegisterForm() {
   const [state, formAction, isPending] = useActionState(registerAction, INITIAL_FORM_STATE);
+
+  // Submitting through a transition (instead of the form's action prop) keeps what was typed when the server rejects the form.
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => formAction(formData));
+  }
   const errors = state.fieldErrors;
 
   return (
-    <form action={formAction} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       <Alert message={state.message} />
       <FormField name="name" label="Organization name" autoComplete="organization" required errors={errors?.name} />
       <FormField name="email" label="Email" type="email" autoComplete="email" required errors={errors?.email} />
