@@ -76,6 +76,7 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 | --- | --- |
 | `npm run dev` | Start the development server. |
 | `npm run build` / `npm start` | Production build and server. |
+| `npm test` | Run the automated test suite (Node's built-in test runner, 100+ tests). |
 | `npm run typecheck` | TypeScript check. |
 | `npm run lint` | ESLint. |
 | `npm run db:migrate` | Create and apply a migration during development. |
@@ -90,7 +91,7 @@ Created by `npm run db:seed`:
 | Role | Email | Password |
 | --- | --- | --- |
 | Organization | `demo@example.com` | `Demo@12345` |
-| Platform admin | `admin@example.com` | `Admin@12345` |
+| Platform admin | `admin@example.com` | `Admin@12345` (log in at `/admin/login`) |
 
 The seed also creates a published event, **TechFest Demo 2027**, with a full landing page, a custom form, three ticket categories and 12 registrations. Its public page is at `/event/techfest-demo`. These accounts have well-known passwords, so do not seed a real production database.
 
@@ -199,10 +200,10 @@ Design notes:
 
 | Item | Status |
 | --- | --- |
-| Admin panel (platform owner) | Planned |
-| QR-code ticket | Planned |
-| Registrations-over-time chart | Planned |
-| Automated tests | Planned |
+| Admin panel (platform owner): separate login, all organizations and events, platform-wide totals, activate / deactivate organizations, take down events | Done |
+| QR-code ticket: QR on the confirmation page and a downloadable SVG ticket | Done |
+| Registrations-over-time chart: 7 / 14 / 30 day range, hover details, table view | Done |
+| Automated tests: 100+ unit tests for validation, seat availability, status rules, CSV, QR, email and auth | Done |
 | Drag-and-drop section ordering | Skipped |
 | Second landing page template | Skipped |
 | File-upload form fields | Skipped |
@@ -212,6 +213,10 @@ Design notes:
 
 - Live deployment and demo video are not finished yet.
 - Cloudinary storage: uploads use local disk, which does not persist on serverless hosting such as Vercel.
+
+### Admin panel
+
+Admins have their own login at `/admin/login`, separate from organizations. An admin account cannot use the organizer login and the other way round. Admins can see every organization and event and the platform totals, **deactivate** an organization (it is logged out and its public events go offline), and **take down** an event (it goes offline and its organizer cannot republish it; only an admin can restore it). There is no admin sign-up: admin accounts are created directly in the database (the seed script creates one).
 
 ## How the important parts work
 
@@ -232,6 +237,7 @@ Design notes:
 - **Uploads** are checked by their real file signature, not the browser-supplied type. Only PNG, JPG and WebP are accepted (SVG is rejected because it can carry scripts), with size limits and random file names.
 - **CSV export** neutralizes cells that start with `=`, `+`, `-` or `@`, so a registrant cannot plant a spreadsheet formula.
 - **Emails** HTML-escape all participant-supplied text.
+- **Admin separation:** admin routes are guarded in middleware and again on the server, and organizers and admins cannot log in through each other's login page.
 - **Secrets** live in `.env`, which is git-ignored. Only `.env.example` is committed, with placeholders.
 - A hidden honeypot field in the registration form catches simple bots.
 
@@ -241,6 +247,8 @@ Design notes:
 - When an organizer replaces a landing page image, the old file stays on disk (event banner and logo replacements are cleaned up).
 - If a form field's type is changed after people have registered, older answers may not match the new type.
 - Cancelling an event does not email participants.
+- Taking down an event or deactivating an organization does not record a reason or notify anyone.
+- The tests cover the logic (validation, seat rules, security helpers). There are no browser end-to-end tests, and database transactions were verified with throwaway scripts rather than committed tests.
 - Local file storage does not persist on serverless hosting, so a deployment needs Cloudinary or S3 first.
 - Registration windows are stored as exact moments and shown in each person's browser timezone. Event dates are plain calendar days with no timezone.
 - Late-night registrations near midnight UTC may land on the neighboring day in date-range filters, because filters use UTC days.
@@ -267,9 +275,9 @@ src/
   config/            validated environment variables
   lib/               auth, storage, email, validation schemas, helpers
   modules/           feature modules, each with actions, queries and components
-    auth/  dashboard/  events/  landing-page/  form-builder/
-    tickets/  publishing/  public-event/  registration/  participants/
+    auth/  dashboard/  events/  landing-page/  form-builder/  tickets/
+    publishing/  public-event/  registration/  participants/  admin/
   types/             shared types
 ```
 
-Each feature module keeps its server actions, database queries and React components together. Pure logic (availability, status rules, validation, CSV) has no framework dependencies, which makes it easy to test.
+Each feature module keeps its server actions, database queries and React components together. Pure logic (availability, status rules, validation, CSV) has no framework dependencies, which makes it easy to test. Tests live next to the code they cover (`*.test.ts`).
