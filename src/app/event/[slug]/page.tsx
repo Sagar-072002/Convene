@@ -42,7 +42,7 @@ export default async function PublicEventPage({ params }: PublicEventPageProps) 
     <LandingPageRenderer
       event={toLandingEventInfo(event)}
       config={config}
-      registrationSlot={<RegistrationSection availability={availability} fields={fields} registrationEnd={event.registrationEnd} />}
+      registrationSlot={<RegistrationSection eventSlug={event.slug} availability={availability} fields={fields} registrationEnd={event.registrationEnd} />}
     />
   );
 }
