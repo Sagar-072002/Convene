@@ -1,4 +1,4 @@
-import { Armchair, Layers, Users } from "lucide-react";
+import { Armchair, Layers, ScanLine, Users } from "lucide-react";
 
 import { SectionCard } from "@/components/ui/section-card";
 import { StatCard } from "@/components/ui/stat-card";
@@ -6,10 +6,11 @@ import type { EventStats } from "../stats";
 
 export function EventStatCards({ stats }: { stats: EventStats }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Total registrations" value={stats.totalRegistrations} icon={Users} />
-        <StatCard label="Seats remaining" value={stats.seatsRemaining} icon={Armchair} hint={stats.maxRegistrations !== null ? `Event limit: ${stats.maxRegistrations}` : undefined} />
-        <StatCard label="Ticket categories" value={stats.categories.length} icon={Layers} />
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <StatCard label="Registrations" value={stats.totalRegistrations} icon={Users} />
+      <StatCard label="Seats left" value={stats.seatsRemaining} icon={Armchair} hint={stats.maxRegistrations !== null ? `Event limit: ${stats.maxRegistrations}` : undefined} />
+      <StatCard label="Checked in" value={stats.checkedIn} icon={ScanLine} hint={stats.totalRegistrations > 0 ? `${Math.round((stats.checkedIn / stats.totalRegistrations) * 100)}% of registered` : "No one registered yet"} />
+      <StatCard label="Ticket types" value={stats.categories.length} icon={Layers} />
     </div>
   );
 }

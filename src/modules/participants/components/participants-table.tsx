@@ -13,6 +13,7 @@ interface ParticipantRow {
   email: string;
   phone: string | null;
   createdAt: Date;
+  checkedInAt: Date | null;
   ticketCategory: { name: string };
 }
 
@@ -41,6 +42,7 @@ export function ParticipantsTable({ eventId, participants, hasFilters }: Partici
               <th scope="col" className="hidden px-4 py-3 md:table-cell">Phone</th>
               <th scope="col" className="px-4 py-3">Ticket</th>
               <th scope="col" className="hidden px-4 py-3 lg:table-cell">Registered</th>
+              <th scope="col" className="px-4 py-3">Check-in</th>
               <th scope="col" className="hidden px-4 py-3 sm:table-cell">ID</th>
             </tr>
           </thead>
@@ -65,6 +67,7 @@ export function ParticipantsTable({ eventId, participants, hasFilters }: Partici
                     {formatRelativeTime(participant.createdAt)}
                   </time>
                 </td>
+                <td className="px-4 py-3">{participant.checkedInAt ? <Badge tone="success" dot>Checked in</Badge> : <span className="text-xs text-stone-400">Not yet</span>}</td>
                 <td className="hidden px-4 py-3 font-mono text-xs text-stone-500 sm:table-cell">{participant.registrationCode}</td>
               </tr>
             ))}

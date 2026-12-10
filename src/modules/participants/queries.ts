@@ -37,6 +37,7 @@ const participantSelect = {
   email: true,
   phone: true,
   createdAt: true,
+  checkedInAt: true,
   ticketCategory: { select: { id: true, name: true } },
 } satisfies Prisma.RegistrationSelect;
 
