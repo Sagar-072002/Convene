@@ -91,10 +91,11 @@ Created by `npm run db:seed`:
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Organization | `demo@example.com` | `Demo@12345` |
+| Organization (main demo) | `demo@example.com` | `Demo@12345` |
+| Organization | `demo2@example.com` (Green Campus Club), `demo3@example.com` (Startup Hub) | `Demo@12345` |
 | Platform admin | `admin@example.com` | `Admin@12345` (log in at `/admin/login`) |
 
-The seed also creates a published event, **TechFest Demo 2027**, with a full landing page, a custom form, three ticket categories and 12 registrations. Its public page is at `/event/techfest-demo`. These accounts have well-known passwords, so do not seed a real production database.
+The seed fills the app with realistic demo data: four organizations (one of them deactivated, to show the admin panel), 10 events in every status (published, closed, draft, cancelled and taken down), and about 180 registrations spread over the last weeks. The main event, **TechFest Demo 2027** at `/event/techfest-demo`, has a full landing page, a custom form, three ticket categories and 45 registrations. Re-running the seed resets the demo accounts' data. These accounts have well-known passwords, so do not seed a real production database.
 
 ## Database schema
 
