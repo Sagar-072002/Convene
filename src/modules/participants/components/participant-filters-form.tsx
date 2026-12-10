@@ -1,45 +1,70 @@
-import { Search } from "lucide-react";
+"use client";
+
+import { Loader2 } from "lucide-react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import { buttonClasses } from "@/components/ui/button";
 import { INPUT_BASE } from "@/components/ui/input-styles";
+import { LiveSearchInput } from "@/components/ui/live-search-input";
 import { cn } from "@/lib/cn";
-import type { ParticipantFilters } from "@/lib/validations/participant-filters";
 
 interface ParticipantFiltersFormProps {
   eventId: string;
-  filters: ParticipantFilters;
   categories: { id: string; name: string }[];
 }
 
-const FIELD = cn(INPUT_BASE, "h-9 border-stone-300");
+const FIELD = cn(INPUT_BASE, "h-10 border-stone-300");
 
-/** Plain GET form: filters live in the URL, so results are shareable and need no client JavaScript. */
-export function ParticipantFiltersForm({ eventId, filters, categories }: ParticipantFiltersFormProps) {
+/** Filters apply as soon as they change: the text search after a short pause, the rest immediately. */
+export function ParticipantFiltersForm({ eventId, categories }: ParticipantFiltersFormProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [isPending, startTransition] = useTransition();
   const basePath = `/dashboard/events/${eventId}/participants`;
-  const hasFilters = Boolean(filters.q || filters.category || filters.from || filters.to);
+
+  const category = searchParams.get("category") ?? "";
+  const from = searchParams.get("from") ?? "";
+  const to = searchParams.get("to") ?? "";
+  const hasFilters = Boolean(searchParams.get("q") || category || from || to);
+
+  // Date inputs are edited freely, then applied once a complete date is entered or cleared.
+  const [fromValue, setFromValue] = useState(from);
+  const [toValue, setToValue] = useState(to);
+  const synced = useRef({ from, to });
+  useEffect(() => {
+    if (synced.current.from !== from) setFromValue(from);
+    if (synced.current.to !== to) setToValue(to);
+    synced.current = { from, to };
+  }, [from, to]);
+
+  function update(name: string, value: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (value) params.set(name, value);
+    else params.delete(name);
+    params.delete("page");
+    const query = params.toString();
+    startTransition(() => router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false }));
+  }
 
   return (
-    <form method="get" action={basePath} className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-sm">
+    <div className="rounded-xl border border-stone-200 bg-white p-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div>
-          <label htmlFor="q" className="mb-1 block text-xs font-medium text-stone-600">
-            Search
-          </label>
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
-            <input id="q" name="q" defaultValue={filters.q} maxLength={100} placeholder="Name, email or phone" className={cn(FIELD, "pl-9")} />
-          </div>
+          <span className="mb-1 block text-xs font-medium text-stone-600">Search</span>
+          <LiveSearchInput placeholder="Name, email or phone" />
         </div>
         <div>
           <label htmlFor="category" className="mb-1 block text-xs font-medium text-stone-600">
             Ticket category
           </label>
-          <select id="category" name="category" defaultValue={filters.category ?? ""} className={FIELD}>
+          <select id="category" value={category} onChange={(event) => update("category", event.target.value)} className={FIELD}>
             <option value="">All categories</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
+            {categories.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.name}
               </option>
             ))}
           </select>
@@ -48,25 +73,46 @@ export function ParticipantFiltersForm({ eventId, filters, categories }: Partici
           <label htmlFor="from" className="mb-1 block text-xs font-medium text-stone-600">
             Registered from
           </label>
-          <input id="from" name="from" type="date" defaultValue={filters.from} className={FIELD} />
+          <input
+            id="from"
+            type="date"
+            value={fromValue}
+            onChange={(event) => {
+              setFromValue(event.target.value);
+              if (event.target.value.length === 10 || event.target.value === "") update("from", event.target.value);
+            }}
+            className={FIELD}
+          />
         </div>
         <div>
           <label htmlFor="to" className="mb-1 block text-xs font-medium text-stone-600">
             Registered to
           </label>
-          <input id="to" name="to" type="date" defaultValue={filters.to} className={FIELD} />
+          <input
+            id="to"
+            type="date"
+            value={toValue}
+            onChange={(event) => {
+              setToValue(event.target.value);
+              if (event.target.value.length === 10 || event.target.value === "") update("to", event.target.value);
+            }}
+            className={FIELD}
+          />
         </div>
       </div>
-      <div className="mt-3 flex items-center gap-2">
-        <button type="submit" className={buttonClasses({ size: "sm" })}>
-          Apply filters
-        </button>
+      <div className="mt-3 flex h-8 items-center gap-3">
         {hasFilters && (
           <Link href={basePath} className={buttonClasses({ variant: "ghost", size: "sm" })}>
-            Clear all
+            Clear all filters
           </Link>
         )}
+        {isPending && (
+          <span className="flex items-center gap-2 text-xs text-stone-500" role="status">
+            <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+            Updating results
+          </span>
+        )}
       </div>
-    </form>
+    </div>
   );
 }

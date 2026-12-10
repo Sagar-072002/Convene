@@ -1,11 +1,10 @@
 "use client";
 
-import { Building2, CalendarDays, LayoutDashboard, Menu, Plus, Settings, X, type LucideIcon } from "lucide-react";
+import { Building2, CalendarDays, LayoutDashboard, Menu, Settings, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { buttonClasses } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/cn";
 import { CommandPalette, type PaletteItem } from "./command-palette";
@@ -22,14 +21,13 @@ interface NavItem {
   exact?: boolean;
 }
 
-const NAVIGATION: Record<ShellVariant, { items: NavItem[]; cta?: { href: string; label: string }; badge?: string; settingsHref?: string }> = {
+const NAVIGATION: Record<ShellVariant, { items: NavItem[]; badge?: string; settingsHref?: string }> = {
   organizer: {
     items: [
       { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, exact: true },
       { href: "/dashboard/events", label: "Events", icon: CalendarDays },
       { href: "/dashboard/settings", label: "Settings", icon: Settings },
     ],
-    cta: { href: "/dashboard/events/new", label: "New event" },
     settingsHref: "/dashboard/settings",
   },
   admin: {
@@ -81,15 +79,6 @@ export function AppShell({ variant, user, logoutAction, searchItems = [], childr
         </Link>
         {config.badge && <span className="rounded bg-accent-400 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-950">{config.badge}</span>}
       </div>
-
-      {config.cta && (
-        <div className="px-4 pb-3 pt-1">
-          <Link href={config.cta.href} className={buttonClasses({ className: "w-full" })}>
-            <Plus className="size-4" aria-hidden="true" />
-            {config.cta.label}
-          </Link>
-        </div>
-      )}
 
       <nav aria-label="Main" className="flex-1 space-y-0.5 px-3 py-2">
         <p className={cn("px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider", dark ? "text-brand-300/70" : "text-stone-400")}>Workspace</p>

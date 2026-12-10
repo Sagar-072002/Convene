@@ -59,7 +59,7 @@ export default async function ParticipantsPage({ params, searchParams }: Partici
           Export CSV
         </a>
       </div>
-      <ParticipantFiltersForm eventId={event.id} filters={filters} categories={categories.map(({ id, name }) => ({ id, name }))} />
+      <ParticipantFiltersForm eventId={event.id} categories={categories.map(({ id, name }) => ({ id, name }))} />
       <ParticipantsTable eventId={event.id} participants={participants} hasFilters={Boolean(filterQuery)} />
       <Pagination page={Math.min(filters.page, pageCount)} pageCount={pageCount} hrefForPage={hrefForPage} />
     </div>
