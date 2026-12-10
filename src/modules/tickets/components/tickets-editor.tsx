@@ -1,11 +1,16 @@
 "use client";
 
-import Link from "next/link";
+import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { SectionCard } from "@/components/ui/section-card";
 import { TextInput } from "@/components/ui/editor-fields";
+import { INPUT_BASE } from "@/components/ui/input-styles";
+import { SaveBar } from "@/components/ui/save-bar";
+import { useToast } from "@/components/ui/toast";
+import { cn } from "@/lib/cn";
 import { fromLocalInputValue, toLocalInputValue } from "@/lib/datetime";
 import { useIsClient } from "@/lib/hooks/use-is-client";
 import { MAX_TICKET_CATEGORIES, ticketsPayloadSchema } from "@/lib/validations/tickets";
@@ -25,8 +30,6 @@ interface TicketsEditorProps {
   initialSettings: { maxRegistrations: number | null; registrationStart: string | null; registrationEnd: string | null };
 }
 
-const DATETIME_INPUT_CLASSES = "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500";
-
 function toNumberOrNull(value: string): number | null {
   if (value.trim() === "") return null;
   const parsed = Number(value);
@@ -34,12 +37,13 @@ function toNumberOrNull(value: string): number | null {
 }
 
 export function TicketsEditor({ eventId, initialCategories, initialSettings }: TicketsEditorProps) {
+  const toast = useToast();
   const isClient = useIsClient();
   const [categories, setCategories] = useState<CategoryDraft[]>(() => initialCategories.map((category) => ({ ...category, quantity: String(category.quantity) })));
   const [maxRegistrations, setMaxRegistrations] = useState(initialSettings.maxRegistrations?.toString() ?? "");
   const [registrationStart, setRegistrationStart] = useState(() => toLocalInputValue(initialSettings.registrationStart));
   const [registrationEnd, setRegistrationEnd] = useState(() => toLocalInputValue(initialSettings.registrationEnd));
-  const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
+  const [error, setError] = useState<string | undefined>();
   const [isSaving, startSaving] = useTransition();
   const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null);
 
@@ -64,7 +68,7 @@ export function TicketsEditor({ eventId, initialCategories, initialSettings }: T
   }
 
   function handleSave() {
-    setMessage(null);
+    setError(undefined);
     const payload = {
       settings: {
         maxRegistrations: toNumberOrNull(maxRegistrations),
@@ -75,97 +79,98 @@ export function TicketsEditor({ eventId, initialCategories, initialSettings }: T
     };
     const check = ticketsPayloadSchema.safeParse(payload);
     if (!check.success) {
-      setMessage({ kind: "error", text: check.error.issues[0]?.message ?? "Please check the ticket settings." });
+      setError(check.error.issues[0]?.message ?? "Please check the ticket settings.");
       return;
     }
     startSaving(async () => {
       const result = await saveTicketsAction(eventId, payload);
       if (result.ok) {
         setSavedSnapshot(snapshot);
-        setMessage({ kind: "success", text: "Ticket settings saved." });
+        toast.success("Ticket settings saved.");
       } else {
-        setMessage({ kind: "error", text: result.message });
+        setError(result.message);
       }
     });
   }
 
+  const dateInput = cn(INPUT_BASE, "h-10 border-slate-300");
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href={`/dashboard/events/${eventId}`} className="text-sm font-medium text-indigo-600 hover:underline">
-          ← Back to event
-        </Link>
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-slate-500">{isDirty ? "Unsaved changes" : "All changes saved"}</span>
-          <Button type="button" onClick={handleSave} isLoading={isSaving} disabled={!isDirty}>
-            Save
-          </Button>
-        </div>
+      <div>
+        <h2 className="text-lg font-semibold text-slate-900">Tickets and capacity</h2>
+        <p className="text-sm text-slate-500">All registrations are free. Categories decide who can register and how many seats each has.</p>
       </div>
 
-      {message?.kind === "error" && <Alert message={message.text} />}
-      {message?.kind === "success" && <p role="status" className="text-sm text-green-700">{message.text}</p>}
+      <Alert message={error} />
 
-      <section className="space-y-3">
-        <h2 className="text-base font-semibold text-slate-900">Ticket categories</h2>
-        {categories.map((category) => (
-          <div key={category.id} className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
-            <div className="min-w-48 flex-1">
-              <TextInput label="Category name" value={category.name} maxLength={60} onChange={(name) => updateCategory(category.id, { name })} />
-            </div>
-            <div className="w-32">
-              <TextInput label="Quantity" value={category.quantity} onChange={(quantity) => updateCategory(category.id, { quantity })} />
-            </div>
-            <div className="pb-2 text-xs text-slate-500">{category.registered} registered</div>
-            <button
-              type="button"
-              disabled={category.registered > 0 || categories.length === 1}
-              title={category.registered > 0 ? "Categories with registrations cannot be removed" : undefined}
-              onClick={() => setCategories((current) => current.filter((candidate) => candidate.id !== category.id))}
-              className="pb-2 text-xs font-medium text-red-600 hover:underline disabled:cursor-not-allowed disabled:opacity-30"
-            >
-              Remove
-            </button>
+      <SectionCard
+        title="Ticket categories"
+        description={`${totalSeats.toLocaleString("en-IN")} seats in total across ${categories.length} ${categories.length === 1 ? "category" : "categories"}`}
+        action={
+          <Button type="button" variant="secondary" size="sm" disabled={categories.length >= MAX_TICKET_CATEGORIES} onClick={() => setCategories((current) => [...current, { id: crypto.randomUUID(), name: "", quantity: "50", registered: 0 }])} leftIcon={<Plus className="size-4" />}>
+            Add category
+          </Button>
+        }
+      >
+        <ul className="space-y-3">
+          {categories.map((category) => {
+            const locked = category.registered > 0;
+            return (
+              <li key={category.id} className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-3">
+                <div className="min-w-48 flex-1">
+                  <TextInput label="Category name" value={category.name} maxLength={60} placeholder="e.g. General, Student pass, VIP" onChange={(name) => updateCategory(category.id, { name })} />
+                </div>
+                <div className="w-32">
+                  <TextInput label="Seats" value={category.quantity} onChange={(quantity) => updateCategory(category.id, { quantity })} />
+                </div>
+                <div className="pb-2 text-xs text-slate-500">
+                  <span className="font-semibold text-slate-700">{category.registered}</span> registered
+                </div>
+                <button
+                  type="button"
+                  disabled={locked || categories.length === 1}
+                  title={locked ? "Categories with registrations cannot be removed" : undefined}
+                  aria-label={`Remove ${category.name || "category"}`}
+                  onClick={() => setCategories((current) => current.filter((candidate) => candidate.id !== category.id))}
+                  className="mb-0.5 rounded-md p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
+                >
+                  <Trash2 className="size-4" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </SectionCard>
+
+      <SectionCard title="Capacity and registration window" description="Registration stops automatically when seats run out, the closing time passes, or the event day is over.">
+        <div className="space-y-5">
+          <div className="max-w-xs">
+            <TextInput label="Maximum registrations for the whole event (optional)" value={maxRegistrations} placeholder="No limit" onChange={setMaxRegistrations} />
           </div>
-        ))}
-        <Button
-          type="button"
-          variant="secondary"
-          disabled={categories.length >= MAX_TICKET_CATEGORIES}
-          onClick={() => setCategories((current) => [...current, { id: crypto.randomUUID(), name: "", quantity: "50", registered: 0 }])}
-        >
-          + Add category
-        </Button>
-        <p className="text-xs text-slate-500">Total seats across categories: {totalSeats.toLocaleString("en-IN")}</p>
-      </section>
-
-      <section className="space-y-3 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-        <h2 className="text-base font-semibold text-slate-900">Capacity and registration window</h2>
-        <div className="max-w-xs">
-          <TextInput label="Maximum registrations for the whole event (optional)" value={maxRegistrations} onChange={setMaxRegistrations} />
+          {isClient ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1">
+                <label htmlFor="registration-start" className="block text-xs font-medium text-slate-600">
+                  Registration opens (optional)
+                </label>
+                <input id="registration-start" type="datetime-local" value={registrationStart} onChange={(event) => setRegistrationStart(event.target.value)} className={dateInput} />
+              </div>
+              <div className="space-y-1">
+                <label htmlFor="registration-end" className="block text-xs font-medium text-slate-600">
+                  Registration closes (optional)
+                </label>
+                <input id="registration-end" type="datetime-local" value={registrationEnd} onChange={(event) => setRegistrationEnd(event.target.value)} className={dateInput} />
+              </div>
+            </div>
+          ) : (
+            <div className="h-16 animate-pulse rounded-lg bg-slate-100" aria-hidden="true" />
+          )}
+          <p className="text-xs text-slate-500">Times use your browser&apos;s timezone.</p>
         </div>
-        {isClient ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1">
-              <label htmlFor="registration-start" className="block text-xs font-medium text-slate-600">
-                Registration opens (optional)
-              </label>
-              <input id="registration-start" type="datetime-local" value={registrationStart} onChange={(event) => setRegistrationStart(event.target.value)} className={DATETIME_INPUT_CLASSES} />
-            </div>
-            <div className="space-y-1">
-              <label htmlFor="registration-end" className="block text-xs font-medium text-slate-600">
-                Registration closes (optional)
-              </label>
-              <input id="registration-end" type="datetime-local" value={registrationEnd} onChange={(event) => setRegistrationEnd(event.target.value)} className={DATETIME_INPUT_CLASSES} />
-            </div>
-          </div>
-        ) : (
-          <div className="h-16 animate-pulse rounded-lg bg-slate-100" aria-hidden="true" />
-        )}
-        <p className="text-xs text-slate-500">
-          Registration stops automatically when seats run out, when the closing time passes, or after the event day. Times use your browser&apos;s timezone.
-        </p>
-      </section>
+      </SectionCard>
+
+      <SaveBar isDirty={isDirty} isSaving={isSaving} onSave={handleSave} saveLabel="Save tickets" />
     </div>
   );
 }

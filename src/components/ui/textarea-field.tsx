@@ -1,12 +1,16 @@
 import type { TextareaHTMLAttributes } from "react";
 
+import { cn } from "@/lib/cn";
+import { INPUT_BASE } from "./input-styles";
+
 interface TextareaFieldProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   name: string;
   label: string;
   errors?: string[];
+  hint?: string;
 }
 
-export function TextareaField({ name, label, errors, className = "", ...textareaProps }: TextareaFieldProps) {
+export function TextareaField({ name, label, errors, hint, className, ...textareaProps }: TextareaFieldProps) {
   const hasError = Boolean(errors?.length);
 
   return (
@@ -14,17 +18,10 @@ export function TextareaField({ name, label, errors, className = "", ...textarea
       <label htmlFor={name} className="block text-sm font-medium text-slate-700">
         {label}
       </label>
-      <textarea
-        id={name}
-        name={name}
-        aria-invalid={hasError}
-        className={`block w-full rounded-lg border px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:ring-2 focus:ring-indigo-500 ${
-          hasError ? "border-red-400" : "border-slate-300"
-        } ${className}`}
-        {...textareaProps}
-      />
+      <textarea id={name} name={name} aria-invalid={hasError} className={cn(INPUT_BASE, "py-2", hasError ? "border-red-400" : "border-slate-300", className)} {...textareaProps} />
+      {hint && !hasError && <p className="text-xs text-slate-500">{hint}</p>}
       {hasError && (
-        <p role="alert" className="text-xs text-red-600">
+        <p role="alert" className="text-xs font-medium text-red-600">
           {errors?.[0]}
         </p>
       )}

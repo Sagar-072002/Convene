@@ -1,3 +1,5 @@
+import { cn } from "@/lib/cn";
+import { INPUT_BASE } from "@/components/ui/input-styles";
 import { fieldInputName } from "@/lib/validations/registration-answers";
 import type { FormFieldConfig } from "@/lib/validations/form-builder";
 
@@ -10,22 +12,19 @@ interface DynamicFormFieldsProps {
   idPrefix?: string;
 }
 
-const INPUT_CLASSES =
-  "block w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100";
-
 const HTML_INPUT_TYPES = { SHORT_TEXT: "text", EMAIL: "email", PHONE: "tel", NUMBER: "number", DATE: "date" } as const;
 
 function FieldControl({ field, inputId, hasError, disabled }: { field: FormFieldConfig; inputId: string; hasError: boolean; disabled: boolean }) {
   const name = fieldInputName(field.id);
-  const borderClass = hasError ? "border-red-400" : "border-slate-300";
+  const classes = cn(INPUT_BASE, "disabled:cursor-not-allowed", hasError ? "border-red-400" : "border-slate-300");
   const { minLength, maxLength, min, max } = field.validation;
 
   switch (field.type) {
     case "LONG_TEXT":
-      return <textarea id={inputId} name={name} rows={4} minLength={minLength} maxLength={maxLength} disabled={disabled} aria-invalid={hasError} className={`${INPUT_CLASSES} ${borderClass}`} />;
+      return <textarea id={inputId} name={name} rows={4} minLength={minLength} maxLength={maxLength} disabled={disabled} aria-invalid={hasError} className={cn(classes, "py-2")} />;
     case "DROPDOWN":
       return (
-        <select id={inputId} name={name} defaultValue="" disabled={disabled} aria-invalid={hasError} className={`${INPUT_CLASSES} ${borderClass}`}>
+        <select id={inputId} name={name} defaultValue="" disabled={disabled} aria-invalid={hasError} className={cn(classes, "h-10")}>
           <option value="">Select...</option>
           {field.options.map((option) => (
             <option key={option} value={option}>
@@ -38,10 +37,10 @@ function FieldControl({ field, inputId, hasError, disabled }: { field: FormField
     case "CHECKBOX": {
       const inputType = field.type === "RADIO" ? "radio" : "checkbox";
       return (
-        <div className="space-y-1.5" role={field.type === "RADIO" ? "radiogroup" : "group"} aria-labelledby={`${inputId}-label`}>
+        <div className="grid gap-2 sm:grid-cols-2" role={field.type === "RADIO" ? "radiogroup" : "group"} aria-labelledby={`${inputId}-label`}>
           {field.options.map((option) => (
-            <label key={option} className="flex items-center gap-2 text-sm">
-              <input type={inputType} name={name} value={option} disabled={disabled} />
+            <label key={option} className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 transition-colors has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50/60 hover:border-slate-300">
+              <input type={inputType} name={name} value={option} disabled={disabled} className="size-4 accent-indigo-600" />
               {option}
             </label>
           ))}
@@ -61,7 +60,7 @@ function FieldControl({ field, inputId, hasError, disabled }: { field: FormField
           step={field.type === "NUMBER" ? "any" : undefined}
           disabled={disabled}
           aria-invalid={hasError}
-          className={`${INPUT_CLASSES} ${borderClass}`}
+          className={cn(classes, "h-10")}
         />
       );
   }
@@ -76,13 +75,17 @@ export function DynamicFormFields({ fields, errors, disabled = false, idPrefix =
         const error = errors?.[field.id];
         return (
           <div key={field.id} className="space-y-1.5">
-            <label id={`${inputId}-label`} htmlFor={inputId} className="block text-sm font-medium">
+            <label id={`${inputId}-label`} htmlFor={inputId} className="block text-sm font-medium text-slate-800">
               {field.label}
-              {field.required && <span className="ml-0.5 text-red-500" aria-hidden="true">*</span>}
+              {field.required && (
+                <span className="ml-0.5 text-red-500" aria-hidden="true">
+                  *
+                </span>
+              )}
             </label>
             <FieldControl field={field} inputId={inputId} hasError={Boolean(error)} disabled={disabled} />
             {error && (
-              <p role="alert" className="text-xs text-red-500">
+              <p role="alert" className="text-xs font-medium text-red-600">
                 {error}
               </p>
             )}

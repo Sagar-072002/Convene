@@ -2,11 +2,13 @@
 
 import { useActionState, useRef, useState, startTransition, type FormEvent } from "react";
 
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { StepIndicator } from "@/components/ui/step-indicator";
 import { INITIAL_FORM_STATE, type FieldErrors, type FormState } from "@/types/form";
-import { EVENT_FIELD_STEP, EVENT_FORM_STEPS } from "../constants";
+import { EVENT_FIELD_STEP, EVENT_FORM_STEPS, EVENT_STEP_DESCRIPTIONS } from "../constants";
 import type { EventFormValues } from "../types";
 import { BasicsStep } from "./basics-step";
 import { DetailsStep } from "./details-step";
@@ -73,33 +75,45 @@ export function EventForm({ action, submitLabel, defaults }: EventFormProps) {
   }
 
   const errors = state.fieldErrors;
-  const stepClass = (index: number) => (index === step ? "block" : "hidden");
+  const stepClass = (index: number) => (index === step ? "block animate-fade-in" : "hidden");
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6">
-      <StepIndicator steps={EVENT_FORM_STEPS} currentStep={step} />
-      <Alert message={state.message} />
-
-      <div data-step={0} className={stepClass(0)}>
-        <BasicsStep errors={errors} defaults={defaults} />
-      </div>
-      <div data-step={1} className={stepClass(1)}>
-        <ScheduleStep errors={errors} defaults={defaults} />
-      </div>
-      <div data-step={2} className={stepClass(2)}>
-        <DetailsStep errors={errors} defaults={defaults} />
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+      <div className="border-b border-slate-100 px-5 py-5 sm:px-8">
+        <StepIndicator steps={EVENT_FORM_STEPS} currentStep={step} />
       </div>
 
-      <div className="flex justify-between gap-3">
-        <Button type="button" variant="secondary" onClick={() => setStep((current) => current - 1)} disabled={step === 0 || isPending}>
+      <div className="space-y-6 px-5 py-6 sm:px-8">
+        <div>
+          <h2 className="text-lg font-semibold text-slate-900">{EVENT_FORM_STEPS[step]}</h2>
+          <p className="text-sm text-slate-500">{EVENT_STEP_DESCRIPTIONS[step]}</p>
+        </div>
+        <Alert message={state.message} />
+
+        <div data-step={0} className={stepClass(0)}>
+          <BasicsStep errors={errors} defaults={defaults} />
+        </div>
+        <div data-step={1} className={stepClass(1)}>
+          <ScheduleStep errors={errors} defaults={defaults} />
+        </div>
+        <div data-step={2} className={stepClass(2)}>
+          <DetailsStep errors={errors} defaults={defaults} />
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-8">
+        <Button type="button" variant="secondary" onClick={() => setStep((current) => current - 1)} disabled={step === 0 || isPending} leftIcon={<ArrowLeft className="size-4" />}>
           Back
         </Button>
+        <span className="text-xs text-slate-500">
+          Step {step + 1} of {EVENT_FORM_STEPS.length}
+        </span>
         {step < LAST_STEP ? (
-          <Button type="button" onClick={goToNextStep}>
+          <Button type="button" onClick={goToNextStep} rightIcon={<ArrowRight className="size-4" />}>
             Next
           </Button>
         ) : (
-          <Button type="submit" isLoading={isPending}>
+          <Button type="submit" isLoading={isPending} leftIcon={<Check className="size-4" />}>
             {submitLabel}
           </Button>
         )}

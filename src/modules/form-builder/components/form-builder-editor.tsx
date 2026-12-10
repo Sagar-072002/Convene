@@ -1,10 +1,13 @@
 "use client";
 
-import Link from "next/link";
+import { Plus } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Card, CardHeader } from "@/components/ui/card";
+import { SaveBar } from "@/components/ui/save-bar";
+import { useToast } from "@/components/ui/toast";
 import { formBuilderSchema, type FormFieldConfig } from "@/lib/validations/form-builder";
 import { saveRegistrationFormAction } from "../actions";
 import { FIELD_PRESETS, createCustomField, createFieldFromPreset } from "../presets";
@@ -26,10 +29,10 @@ function cleanFields(fields: FormFieldConfig[]): FormFieldConfig[] {
 }
 
 export function FormBuilderEditor({ eventId, initialFields }: FormBuilderEditorProps) {
+  const toast = useToast();
   const [fields, setFields] = useState(initialFields);
   const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(initialFields));
-  const [presetToAdd, setPresetToAdd] = useState("");
-  const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
+  const [error, setError] = useState<string | undefined>();
   const [isSaving, startSaving] = useTransition();
 
   const isDirty = JSON.stringify(fields) !== savedSnapshot;
@@ -50,19 +53,12 @@ export function FormBuilderEditor({ eventId, initialFields }: FormBuilderEditorP
     setFields(next);
   }
 
-  function addPreset() {
-    const preset = FIELD_PRESETS.find((candidate) => candidate.key === (presetToAdd || availablePresets[0]?.key));
-    if (!preset) return;
-    setFields([...fields, createFieldFromPreset(preset)]);
-    setPresetToAdd("");
-  }
-
   function handleSave() {
-    setMessage(null);
+    setError(undefined);
     const cleaned = cleanFields(fields);
     const check = formBuilderSchema.safeParse(cleaned);
     if (!check.success) {
-      setMessage({ kind: "error", text: check.error.issues[0]?.message ?? "Please check the form." });
+      setError(check.error.issues[0]?.message ?? "Please check the form.");
       return;
     }
     startSaving(async () => {
@@ -70,31 +66,23 @@ export function FormBuilderEditor({ eventId, initialFields }: FormBuilderEditorP
       if (result.ok) {
         setFields(cleaned);
         setSavedSnapshot(JSON.stringify(cleaned));
-        setMessage({ kind: "success", text: "Form saved." });
+        toast.success("Registration form saved.");
       } else {
-        setMessage({ kind: "error", text: result.message });
+        setError(result.message);
       }
     });
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href={`/dashboard/events/${eventId}`} className="text-sm font-medium text-indigo-600 hover:underline">
-          ← Back to event
-        </Link>
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-slate-500">{isDirty ? "Unsaved changes" : "All changes saved"}</span>
-          <Button type="button" onClick={handleSave} isLoading={isSaving} disabled={!isDirty}>
-            Save form
-          </Button>
-        </div>
+    <div className="space-y-5">
+      <div>
+        <h2 className="text-lg font-semibold text-slate-900">Registration form</h2>
+        <p className="text-sm text-slate-500">Choose what to ask participants. Name and email are always collected.</p>
       </div>
 
-      {message?.kind === "error" && <Alert message={message.text} />}
-      {message?.kind === "success" && <p role="status" className="text-sm text-green-700">{message.text}</p>}
+      <Alert message={error} />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+      <div className="grid items-start gap-6 xl:grid-cols-[1fr_400px]">
         <div className="space-y-3">
           {fields.map((field, index) => (
             <FieldCard
@@ -108,35 +96,38 @@ export function FormBuilderEditor({ eventId, initialFields }: FormBuilderEditorP
             />
           ))}
 
-          <div className="flex flex-wrap gap-2">
-            {availablePresets.length > 0 && (
-              <>
-                <select aria-label="Common field to add" value={presetToAdd || availablePresets[0].key} onChange={(event) => setPresetToAdd(event.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                  {availablePresets.map((preset) => (
-                    <option key={preset.key} value={preset.key}>
-                      {preset.label}
-                    </option>
-                  ))}
-                </select>
-                <Button type="button" variant="secondary" onClick={addPreset}>
-                  + Add common field
-                </Button>
-              </>
-            )}
-            <Button type="button" variant="secondary" onClick={() => setFields([...fields, createCustomField()])}>
-              + Custom field
-            </Button>
+          <div className="rounded-xl border border-dashed border-slate-300 p-4">
+            <p className="mb-3 text-xs font-medium text-slate-500">Add a question</p>
+            <div className="flex flex-wrap gap-2">
+              {availablePresets.map((preset) => (
+                <button
+                  key={preset.key}
+                  type="button"
+                  onClick={() => setFields([...fields, createFieldFromPreset(preset)])}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-indigo-50 hover:text-indigo-700 hover:ring-indigo-200"
+                >
+                  <Plus className="size-3.5" aria-hidden="true" />
+                  {preset.label}
+                </button>
+              ))}
+              <Button type="button" variant="secondary" size="sm" onClick={() => setFields([...fields, createCustomField()])} leftIcon={<Plus className="size-3.5" />}>
+                Custom question
+              </Button>
+            </div>
           </div>
         </div>
 
-        <aside className="lg:sticky lg:top-4 lg:self-start">
-          <div className="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-            <h2 className="mb-1 text-base font-semibold text-slate-900">Live preview</h2>
-            <p className="mb-4 text-xs text-slate-500">This is what participants will fill in.</p>
-            <DynamicFormFields fields={cleanFields(fields)} disabled idPrefix="preview" />
-          </div>
+        <aside className="xl:sticky xl:top-24">
+          <Card>
+            <CardHeader title="Live preview" description="This is what participants will fill in" />
+            <div className="p-5">
+              <DynamicFormFields fields={cleanFields(fields)} disabled idPrefix="preview" />
+            </div>
+          </Card>
         </aside>
       </div>
+
+      <SaveBar isDirty={isDirty} isSaving={isSaving} onSave={handleSave} saveLabel="Save form" />
     </div>
   );
 }

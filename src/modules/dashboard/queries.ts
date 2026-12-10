@@ -4,7 +4,7 @@ import { EventStatus, type Prisma } from "@prisma/client";
 
 import { startOfToday } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
-import type { DashboardStats, EventSummary, RecentRegistration } from "./types";
+import type { DashboardStats, EventCardData, EventSummary, RecentRegistration } from "./types";
 
 const LIST_LIMIT = 5;
 
@@ -86,4 +86,48 @@ export async function getAllEvents(organizationId: string): Promise<EventSummary
     select: eventSummarySelect,
   });
   return events.map(toEventSummary);
+}
+
+export interface EventCardFilters {
+  status?: EventStatus;
+  search?: string;
+}
+
+/** Events with the details needed for a card grid, optionally filtered by status and name. */
+export async function getEventCards(organizationId: string, filters: EventCardFilters = {}): Promise<EventCardData[]> {
+  const events = await prisma.event.findMany({
+    where: {
+      organizationId,
+      ...(filters.status ? { status: filters.status } : {}),
+      ...(filters.search ? { name: { contains: filters.search, mode: "insensitive" as const } } : {}),
+    },
+    orderBy: { date: "desc" },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      category: true,
+      date: true,
+      mode: true,
+      venue: true,
+      status: true,
+      bannerUrl: true,
+      maxRegistrations: true,
+      _count: { select: { registrations: true } },
+      ticketCategories: { select: { quantity: true } },
+    },
+  });
+
+  return events.map(({ _count, ticketCategories, maxRegistrations, ...event }) => {
+    const seats = ticketCategories.reduce((sum, category) => sum + category.quantity, 0);
+    return { ...event, registrationCount: _count.registrations, capacity: maxRegistrations === null ? seats : Math.min(seats, maxRegistrations) };
+  });
+}
+
+/** How many events the organization has in each status, for the filter tabs. */
+export async function getEventStatusCounts(organizationId: string): Promise<Record<EventStatus, number>> {
+  const rows = await prisma.event.groupBy({ by: ["status"], where: { organizationId }, _count: { _all: true } });
+  const counts: Record<EventStatus, number> = { DRAFT: 0, PUBLISHED: 0, CLOSED: 0, CANCELLED: 0, TAKEN_DOWN: 0 };
+  for (const row of rows) counts[row.status] = row._count._all;
+  return counts;
 }

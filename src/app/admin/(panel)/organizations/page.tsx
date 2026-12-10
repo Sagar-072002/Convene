@@ -1,5 +1,9 @@
+import { Building2 } from "lucide-react";
 import type { Metadata } from "next";
 
+import { PageHeader } from "@/components/layout/page-header";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatDate } from "@/lib/format";
 import { setOrganizationActiveAction } from "@/modules/admin/actions";
@@ -15,52 +19,59 @@ export default async function AdminOrganizationsPage({ searchParams }: { searchP
   const organizations = await getOrganizationsForAdmin(search);
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-semibold text-slate-900">Organizations</h1>
-      <SearchForm action="/admin/organizations" defaultValue={search} placeholder="Search by name or email" />
+    <div>
+      <PageHeader title="Organizations" description="Every organization that has signed up. Deactivating one logs it out and takes its public events offline." actions={<SearchForm action="/admin/organizations" defaultValue={search} placeholder="Search by name or email" />} />
 
       {organizations.length === 0 ? (
-        <EmptyState message={search ? "No organizations match your search." : "No organizations have signed up yet."} />
+        <EmptyState icon={Building2} message={search ? "No organizations match your search." : "No organizations have signed up yet."} />
       ) : (
-        <div className="overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-              <tr>
-                <th scope="col" className="px-4 py-3">Organization</th>
-                <th scope="col" className="hidden px-4 py-3 md:table-cell">Joined</th>
-                <th scope="col" className="px-4 py-3 text-right">Events</th>
-                <th scope="col" className="px-4 py-3 text-right">Registrations</th>
-                <th scope="col" className="px-4 py-3">Status</th>
-                <th scope="col" className="px-4 py-3"><span className="sr-only">Actions</span></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {organizations.map((organization) => (
-                <tr key={organization.id}>
-                  <td className="px-4 py-3">
-                    <p className="font-medium text-slate-900">{organization.name}</p>
-                    <p className="text-xs text-slate-500">{organization.email}</p>
-                  </td>
-                  <td className="hidden px-4 py-3 text-slate-700 md:table-cell">{formatDate(organization.createdAt)}</td>
-                  <td className="px-4 py-3 text-right tabular-nums text-slate-700">{organization.eventCount}</td>
-                  <td className="px-4 py-3 text-right tabular-nums text-slate-700">{organization.registrationCount}</td>
-                  <td className="px-4 py-3">
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${organization.isActive ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
-                      {organization.isActive ? "Active" : "Deactivated"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <AdminActionButton
-                      label={organization.isActive ? "Deactivate" : "Activate"}
-                      tone={organization.isActive ? "danger" : "default"}
-                      confirmMessage={organization.isActive ? `Deactivate ${organization.name}? They will be logged out and their public events go offline.` : undefined}
-                      action={setOrganizationActiveAction.bind(null, organization.id, !organization.isActive)}
-                    />
-                  </td>
+        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="min-w-full text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50/80 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th scope="col" className="px-4 py-3">Organization</th>
+                  <th scope="col" className="hidden px-4 py-3 md:table-cell">Joined</th>
+                  <th scope="col" className="px-4 py-3 text-right">Events</th>
+                  <th scope="col" className="px-4 py-3 text-right">Registrations</th>
+                  <th scope="col" className="px-4 py-3">Status</th>
+                  <th scope="col" className="px-4 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {organizations.map((organization) => (
+                  <tr key={organization.id} className="transition-colors hover:bg-slate-50/70">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <Avatar name={organization.name} />
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-slate-900">{organization.name}</p>
+                          <p className="truncate text-xs text-slate-500">{organization.email}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="hidden px-4 py-3 text-slate-600 md:table-cell">{formatDate(organization.createdAt)}</td>
+                    <td className="px-4 py-3 text-right tabular-nums text-slate-700">{organization.eventCount}</td>
+                    <td className="px-4 py-3 text-right tabular-nums text-slate-700">{organization.registrationCount}</td>
+                    <td className="px-4 py-3">
+                      <Badge tone={organization.isActive ? "success" : "danger"} dot>
+                        {organization.isActive ? "Active" : "Deactivated"}
+                      </Badge>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <AdminActionButton
+                        label={organization.isActive ? "Deactivate" : "Activate"}
+                        tone={organization.isActive ? "danger" : "default"}
+                        confirmMessage={organization.isActive ? `Deactivate ${organization.name}? They will be logged out and their public events go offline.` : undefined}
+                        successMessage={organization.isActive ? "Organization deactivated." : "Organization activated."}
+                        action={setOrganizationActiveAction.bind(null, organization.id, !organization.isActive)}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>

@@ -9,15 +9,13 @@ export function SponsorsSection({ section }: { section: SectionOfType<"SPONSORS"
         {section.content.items.map((sponsor, index) => {
           const content = (
             <>
-              {sponsor.logoUrl ? (
-                <SafeImage src={sponsor.logoUrl} alt={sponsor.name} size={96} className="h-16 w-auto max-w-full object-contain" />
-              ) : null}
-              <span className="text-sm font-medium">{sponsor.name}</span>
+              {sponsor.logoUrl ? <SafeImage src={sponsor.logoUrl} alt={sponsor.name} size={96} className="h-14 w-auto max-w-full object-contain" /> : null}
+              <span className="text-sm font-semibold">{sponsor.name}</span>
             </>
           );
-          const className = "flex flex-col items-center justify-center gap-2 rounded-xl bg-[var(--surface)] p-4 text-center";
+          const className = "flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-center transition-transform";
           return sponsor.websiteUrl ? (
-            <a key={index} href={sponsor.websiteUrl} target="_blank" rel="noopener noreferrer nofollow" className={className}>
+            <a key={index} href={sponsor.websiteUrl} target="_blank" rel="noopener noreferrer nofollow" className={`${className} hover:-translate-y-0.5`}>
               {content}
             </a>
           ) : (

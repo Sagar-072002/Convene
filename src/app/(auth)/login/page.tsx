@@ -7,7 +7,8 @@ export const metadata: Metadata = { title: "Log in | Convene" };
 export default function LoginPage() {
   return (
     <>
-      <h1 className="mb-6 text-center text-xl font-semibold text-slate-900">Log in to your organization</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-slate-900">Welcome back</h1>
+      <p className="mb-8 mt-1.5 text-sm text-slate-500">Log in to manage your events and registrations.</p>
       <LoginForm />
     </>
   );

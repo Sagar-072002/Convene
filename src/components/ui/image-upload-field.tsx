@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent } from "react";
+import { ImagePlus, X } from "lucide-react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 
+import { cn } from "@/lib/cn";
 import { ACCEPTED_IMAGE_TYPES } from "@/lib/storage/constants";
 
 interface ImageUploadFieldProps {
@@ -15,7 +17,9 @@ interface ImageUploadFieldProps {
 }
 
 export function ImageUploadField({ name, label, maxSizeMb, hint, currentUrl, errors }: ImageUploadFieldProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
   const [clientError, setClientError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -24,51 +28,72 @@ export function ImageUploadField({ name, label, maxSizeMb, hint, currentUrl, err
     };
   }, [previewUrl]);
 
+  function clearSelection() {
+    if (inputRef.current) inputRef.current.value = "";
+    setPreviewUrl(null);
+    setFileName(null);
+  }
+
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     setClientError(null);
     if (!file) {
-      setPreviewUrl(null);
+      clearSelection();
       return;
     }
     if (file.size > maxSizeMb * 1024 * 1024) {
       setClientError(`Image must be smaller than ${maxSizeMb} MB`);
-      event.target.value = "";
-      setPreviewUrl(null);
+      clearSelection();
       return;
     }
     setPreviewUrl(URL.createObjectURL(file));
+    setFileName(file.name);
   }
 
   const errorMessage = clientError ?? errors?.[0];
+  const shownUrl = previewUrl ?? currentUrl ?? null;
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={name} className="block text-sm font-medium text-slate-700">
-        {label} <span className="font-normal text-slate-400">{currentUrl ? "(choose a file to replace it)" : "(optional)"}</span>
-      </label>
-      <div className="flex items-center gap-3">
-        {!previewUrl && currentUrl && (
-          // eslint-disable-next-line @next/next/no-img-element -- already-saved local upload
-          <img src={currentUrl} alt="Current image" className="h-14 w-14 rounded-lg object-cover ring-1 ring-slate-200" />
+      <span className="block text-sm font-medium text-slate-700">
+        {label} <span className="font-normal text-slate-400">(optional)</span>
+      </span>
+      <label
+        htmlFor={name}
+        className={cn(
+          "group flex cursor-pointer items-center gap-4 rounded-xl border-2 border-dashed p-4 transition-colors",
+          errorMessage ? "border-red-300 bg-red-50/40" : "border-slate-300 bg-slate-50/50 hover:border-indigo-400 hover:bg-indigo-50/40",
         )}
+      >
+        {shownUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- local blob preview or already-saved upload
+          <img src={shownUrl} alt="Selected preview" className="size-16 shrink-0 rounded-lg object-cover ring-1 ring-slate-200" />
+        ) : (
+          <span className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-white text-slate-400 ring-1 ring-slate-200 group-hover:text-indigo-500" aria-hidden="true">
+            <ImagePlus className="size-6" />
+          </span>
+        )}
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-medium text-slate-800">{fileName ?? (currentUrl ? "Replace image" : "Choose an image")}</span>
+          <span className="block text-xs text-slate-500">{hint ?? `PNG, JPG or WebP, up to ${maxSizeMb} MB`}</span>
+        </span>
         {previewUrl && (
-          // eslint-disable-next-line @next/next/no-img-element -- local blob preview, not optimizable
-          <img src={previewUrl} alt="Selected preview" className="h-14 w-14 rounded-lg object-cover ring-1 ring-slate-200" />
+          <button
+            type="button"
+            onClick={(event) => {
+              event.preventDefault();
+              clearSelection();
+            }}
+            aria-label="Remove selected image"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-slate-700"
+          >
+            <X className="size-4" />
+          </button>
         )}
-        <input
-          id={name}
-          name={name}
-          type="file"
-          accept={ACCEPTED_IMAGE_TYPES}
-          onChange={handleChange}
-          aria-invalid={Boolean(errorMessage)}
-          className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
-        />
-      </div>
-      {hint && !errorMessage && <p className="text-xs text-slate-500">{hint}</p>}
+        <input ref={inputRef} id={name} name={name} type="file" accept={ACCEPTED_IMAGE_TYPES} onChange={handleChange} aria-invalid={Boolean(errorMessage)} className="sr-only" />
+      </label>
       {errorMessage && (
-        <p role="alert" className="text-xs text-red-600">
+        <p role="alert" className="text-xs font-medium text-red-600">
           {errorMessage}
         </p>
       )}

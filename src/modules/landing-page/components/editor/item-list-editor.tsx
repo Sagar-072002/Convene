@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -19,24 +20,25 @@ export function ItemListEditor<T>({ items, onChange, createItem, renderItem, add
   return (
     <div className="space-y-3">
       {items.map((item, index) => (
-        <div key={index} className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+        <div key={index} className="space-y-3 rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               {itemLabel} {index + 1}
             </span>
             <button
               type="button"
               onClick={() => onChange(items.filter((_, itemIndex) => itemIndex !== index))}
-              className="text-xs font-medium text-red-600 hover:underline"
+              aria-label={`Remove ${itemLabel} ${index + 1}`}
+              className="rounded-md p-1 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
             >
-              Remove
+              <Trash2 className="size-4" />
             </button>
           </div>
           {renderItem(item, (patch) => onChange(items.map((current, itemIndex) => (itemIndex === index ? { ...current, ...patch } : current))))}
         </div>
       ))}
-      <Button type="button" variant="secondary" disabled={items.length >= maxItems} onClick={() => onChange([...items, createItem()])}>
-        + {addLabel}
+      <Button type="button" variant="secondary" size="sm" disabled={items.length >= maxItems} onClick={() => onChange([...items, createItem()])} leftIcon={<Plus className="size-4" />}>
+        {addLabel}
       </Button>
     </div>
   );
