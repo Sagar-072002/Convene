@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { QrCode } from "@/components/ui/qr-code";
+import { env } from "@/config/env";
 import { isEmailConfigured } from "@/lib/email/mailer";
 import { formatDate } from "@/lib/format";
 import { maskEmail } from "@/modules/registration/code";
@@ -21,6 +23,7 @@ export default async function RegistrationConfirmationPage({ params }: Confirmat
   if (!registration) notFound();
 
   const { event } = registration;
+  const ticketUrl = `${env.NEXT_PUBLIC_APP_URL}/event/${event.slug}/registered/${registration.registrationCode}`;
   const where = event.mode === "ONLINE" ? "Online" : (event.venue ?? "To be announced");
 
   return (
@@ -40,6 +43,17 @@ export default async function RegistrationConfirmationPage({ params }: Confirmat
           <p className="text-xs font-medium uppercase tracking-wide text-indigo-700">Registration ID</p>
           <p className="mt-1 text-2xl font-bold tracking-widest text-slate-900">{registration.registrationCode}</p>
           <p className="mt-1 text-xs text-slate-500">Keep this ID. You may be asked for it at the event.</p>
+        </div>
+
+        <div className="mx-auto w-44 space-y-2">
+          <QrCode value={ticketUrl} label={`QR code for registration ${registration.registrationCode}`} className="w-full rounded-lg ring-1 ring-slate-200" />
+          <a
+            href={`/event/${event.slug}/registered/${registration.registrationCode}/ticket`}
+            download
+            className="block rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+          >
+            Download ticket
+          </a>
         </div>
 
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-left text-sm">
