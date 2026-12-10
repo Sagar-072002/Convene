@@ -9,10 +9,12 @@ interface ImageUploadFieldProps {
   label: string;
   maxSizeMb: number;
   hint?: string;
+  /** An already-saved image, shown until a new file is chosen. */
+  currentUrl?: string | null;
   errors?: string[];
 }
 
-export function ImageUploadField({ name, label, maxSizeMb, hint, errors }: ImageUploadFieldProps) {
+export function ImageUploadField({ name, label, maxSizeMb, hint, currentUrl, errors }: ImageUploadFieldProps) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [clientError, setClientError] = useState<string | null>(null);
 
@@ -43,9 +45,13 @@ export function ImageUploadField({ name, label, maxSizeMb, hint, errors }: Image
   return (
     <div className="space-y-1.5">
       <label htmlFor={name} className="block text-sm font-medium text-slate-700">
-        {label} <span className="font-normal text-slate-400">(optional)</span>
+        {label} <span className="font-normal text-slate-400">{currentUrl ? "(choose a file to replace it)" : "(optional)"}</span>
       </label>
       <div className="flex items-center gap-3">
+        {!previewUrl && currentUrl && (
+          // eslint-disable-next-line @next/next/no-img-element -- already-saved local upload
+          <img src={currentUrl} alt="Current image" className="h-14 w-14 rounded-lg object-cover ring-1 ring-slate-200" />
+        )}
         {previewUrl && (
           // eslint-disable-next-line @next/next/no-img-element -- local blob preview, not optimizable
           <img src={previewUrl} alt="Selected preview" className="h-14 w-14 rounded-lg object-cover ring-1 ring-slate-200" />
