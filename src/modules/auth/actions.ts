@@ -3,7 +3,7 @@
 import { Prisma } from "@prisma/client";
 import { redirect } from "next/navigation";
 
-import { AUTH_ROUTES } from "@/lib/auth/constants";
+import { ADMIN_ROUTES, AUTH_ROUTES } from "@/lib/auth/constants";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { createSession, destroySession } from "@/lib/auth/session";
 import { readString } from "@/lib/form-data";
@@ -59,7 +59,13 @@ export async function registerAction(_prevState: FormState, formData: FormData):
   redirect(AUTH_ROUTES.afterLogin);
 }
 
-export async function loginAction(_prevState: FormState, formData: FormData): Promise<FormState> {
+type AccountRole = "ORGANIZER" | "ADMIN";
+
+/**
+ * Shared login routine. Organizers and platform admins have separate login pages: an account of the
+ * wrong kind gets the same generic error as a wrong password, so the two kinds cannot be told apart.
+ */
+async function attemptLogin(formData: FormData, expectedRole: AccountRole, destination: string): Promise<FormState> {
   const parsed = loginSchema.safeParse({
     email: readString(formData, "email"),
     password: readString(formData, "password"),
@@ -74,7 +80,7 @@ export async function loginAction(_prevState: FormState, formData: FormData): Pr
   });
 
   const passwordMatches = await verifyPassword(parsed.data.password, organization?.passwordHash ?? null);
-  if (!organization || !passwordMatches) {
+  if (!organization || !passwordMatches || organization.role !== expectedRole) {
     return { message: INVALID_CREDENTIALS_MESSAGE };
   }
   if (!organization.isActive) {
@@ -82,10 +88,23 @@ export async function loginAction(_prevState: FormState, formData: FormData): Pr
   }
 
   await createSession({ sub: organization.id, role: organization.role });
-  redirect(AUTH_ROUTES.afterLogin);
+  redirect(destination);
+}
+
+export async function loginAction(_prevState: FormState, formData: FormData): Promise<FormState> {
+  return attemptLogin(formData, "ORGANIZER", AUTH_ROUTES.afterLogin);
+}
+
+export async function adminLoginAction(_prevState: FormState, formData: FormData): Promise<FormState> {
+  return attemptLogin(formData, "ADMIN", ADMIN_ROUTES.home);
 }
 
 export async function logoutAction(): Promise<void> {
   await destroySession();
   redirect(AUTH_ROUTES.login);
+}
+
+export async function adminLogoutAction(): Promise<void> {
+  await destroySession();
+  redirect(ADMIN_ROUTES.login);
 }
