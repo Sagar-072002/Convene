@@ -2,6 +2,9 @@
 
 import { useId, type ChangeEvent } from "react";
 
+import { cn } from "@/lib/cn";
+import { INPUT_BASE } from "./form-field";
+
 interface BaseFieldProps {
   label: string;
   value: string;
@@ -9,9 +12,6 @@ interface BaseFieldProps {
   maxLength?: number;
   placeholder?: string;
 }
-
-const INPUT_CLASSES =
-  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:ring-2 focus:ring-indigo-500";
 
 export function TextInput({ label, value, onChange, maxLength, placeholder }: BaseFieldProps) {
   const id = useId();
@@ -26,7 +26,7 @@ export function TextInput({ label, value, onChange, maxLength, placeholder }: Ba
         maxLength={maxLength}
         placeholder={placeholder}
         onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.target.value)}
-        className={INPUT_CLASSES}
+        className={cn(INPUT_BASE, "h-9 border-slate-300")}
       />
     </div>
   );
@@ -46,7 +46,7 @@ export function TextArea({ label, value, onChange, maxLength, placeholder, rows 
         maxLength={maxLength}
         placeholder={placeholder}
         onChange={(event: ChangeEvent<HTMLTextAreaElement>) => onChange(event.target.value)}
-        className={INPUT_CLASSES}
+        className={cn(INPUT_BASE, "py-2 border-slate-300")}
       />
     </div>
   );

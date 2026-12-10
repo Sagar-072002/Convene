@@ -1,15 +1,23 @@
 import type { ReactNode } from "react";
 
+import { cn } from "@/lib/cn";
+import { Card, CardHeader } from "./card";
+
 interface SectionCardProps {
   title: string;
+  description?: string;
+  action?: ReactNode;
   children: ReactNode;
+  /** Remove the inner padding, e.g. for tables that should reach the card edges. */
+  flush?: boolean;
+  className?: string;
 }
 
-export function SectionCard({ title, children }: SectionCardProps) {
+export function SectionCard({ title, description, action, children, flush = false, className }: SectionCardProps) {
   return (
-    <section className="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-      <h2 className="mb-4 text-base font-semibold text-slate-900">{title}</h2>
-      {children}
-    </section>
+    <Card className={className}>
+      <CardHeader title={title} description={description} action={action} />
+      <div className={cn(!flush && "p-5")}>{children}</div>
+    </Card>
   );
 }

@@ -1,5 +1,8 @@
 import type { SelectHTMLAttributes } from "react";
 
+import { cn } from "@/lib/cn";
+import { INPUT_BASE } from "./form-field";
+
 interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement> {
   name: string;
   label: string;
@@ -8,7 +11,7 @@ interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement> {
   errors?: string[];
 }
 
-export function SelectField({ name, label, options, placeholder, errors, className = "", ...selectProps }: SelectFieldProps) {
+export function SelectField({ name, label, options, placeholder, errors, className, ...selectProps }: SelectFieldProps) {
   const hasError = Boolean(errors?.length);
 
   return (
@@ -16,15 +19,7 @@ export function SelectField({ name, label, options, placeholder, errors, classNa
       <label htmlFor={name} className="block text-sm font-medium text-slate-700">
         {label}
       </label>
-      <select
-        id={name}
-        name={name}
-        aria-invalid={hasError}
-        className={`block w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:ring-2 focus:ring-indigo-500 ${
-          hasError ? "border-red-400" : "border-slate-300"
-        } ${className}`}
-        {...selectProps}
-      >
+      <select id={name} name={name} aria-invalid={hasError} className={cn(INPUT_BASE, "h-10", hasError ? "border-red-400" : "border-slate-300", className)} {...selectProps}>
         {placeholder && (
           <option value="" disabled>
             {placeholder}
@@ -37,7 +32,7 @@ export function SelectField({ name, label, options, placeholder, errors, classNa
         ))}
       </select>
       {hasError && (
-        <p role="alert" className="text-xs text-red-600">
+        <p role="alert" className="text-xs font-medium text-red-600">
           {errors?.[0]}
         </p>
       )}
