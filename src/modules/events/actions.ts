@@ -10,7 +10,7 @@ import { readString } from "@/lib/form-data";
 import { prisma } from "@/lib/prisma";
 import { randomSlugSuffix, slugify } from "@/lib/slug";
 import { saveImageFromForm, storage, UploadError } from "@/lib/storage";
-import { eventSchema, type EventInput } from "@/lib/validations/event";
+import { eventSchema, eventUpdateSchema, type EventInput } from "@/lib/validations/event";
 import { landingPageConfigSchema } from "@/lib/validations/landing-page";
 import { collectUploadedImageUrls } from "@/modules/landing-page/defaults";
 import type { FormState } from "@/types/form";
@@ -42,23 +42,17 @@ async function createEventWithUniqueSlug(
   throw new Error("Could not generate a unique event slug");
 }
 
+const EVENT_TEXT_FIELDS = ["name", "description", "category", "date", "startTime", "endTime", "mode", "venue", "organizerName", "contactEmail", "contactPhone"] as const;
+
+function readEventFields(formData: FormData): Record<(typeof EVENT_TEXT_FIELDS)[number], string> {
+  return Object.fromEntries(EVENT_TEXT_FIELDS.map((field) => [field, readString(formData, field)])) as Record<(typeof EVENT_TEXT_FIELDS)[number], string>;
+}
+
 export async function createEventAction(_prevState: FormState, formData: FormData): Promise<FormState> {
   const organization = await getCurrentOrganization();
   if (!organization) redirect(AUTH_ROUTES.login);
 
-  const parsed = eventSchema.safeParse({
-    name: readString(formData, "name"),
-    description: readString(formData, "description"),
-    category: readString(formData, "category"),
-    date: readString(formData, "date"),
-    startTime: readString(formData, "startTime"),
-    endTime: readString(formData, "endTime"),
-    mode: readString(formData, "mode"),
-    venue: readString(formData, "venue"),
-    organizerName: readString(formData, "organizerName"),
-    contactEmail: readString(formData, "contactEmail"),
-    contactPhone: readString(formData, "contactPhone"),
-  });
+  const parsed = eventSchema.safeParse(readEventFields(formData));
   if (!parsed.success) {
     return { fieldErrors: parsed.error.flatten().fieldErrors };
   }
@@ -89,6 +83,55 @@ export async function createEventAction(_prevState: FormState, formData: FormDat
     return { message: "Something went wrong while creating the event. Please try again." };
   }
 
+  redirect(`/dashboard/events/${eventId}`);
+}
+
+export async function updateEventAction(eventId: string, _prevState: FormState, formData: FormData): Promise<FormState> {
+  const organization = await getCurrentOrganization();
+  if (!organization) redirect(AUTH_ROUTES.login);
+  const event = await getOwnedEvent(eventId, organization.id);
+  if (!event) return { message: "Event not found." };
+  if (event.status === "CANCELLED" || event.status === "TAKEN_DOWN") {
+    return { message: "Cancelled or taken-down events cannot be edited." };
+  }
+
+  const parsed = eventUpdateSchema.safeParse(readEventFields(formData));
+  if (!parsed.success) {
+    return { fieldErrors: parsed.error.flatten().fieldErrors };
+  }
+
+  let newBannerUrl: string | null = null;
+  let newLogoUrl: string | null = null;
+  let uploadingField: "banner" | "logo" = "banner";
+  try {
+    newBannerUrl = await saveImageFromForm(formData.get("banner"), "banner");
+    uploadingField = "logo";
+    newLogoUrl = await saveImageFromForm(formData.get("logo"), "logo");
+  } catch (error) {
+    if (newBannerUrl) await storage.remove(newBannerUrl);
+    if (error instanceof UploadError) return { fieldErrors: { [uploadingField]: [error.message] } };
+    throw error;
+  }
+
+  try {
+    // The slug is never changed, so the public link stays stable after editing.
+    await prisma.event.update({
+      where: { id: eventId },
+      data: { ...parsed.data, bannerUrl: newBannerUrl ?? event.bannerUrl, logoUrl: newLogoUrl ?? event.logoUrl },
+    });
+  } catch (error) {
+    if (newBannerUrl) await storage.remove(newBannerUrl);
+    if (newLogoUrl) await storage.remove(newLogoUrl);
+    console.error("Event update failed", error);
+    return { message: "Something went wrong while saving the event. Please try again." };
+  }
+
+  // Replaced images are no longer referenced, so remove the old files.
+  if (newBannerUrl && event.bannerUrl) await storage.remove(event.bannerUrl);
+  if (newLogoUrl && event.logoUrl) await storage.remove(event.logoUrl);
+
+  revalidatePath(`/dashboard/events/${eventId}`);
+  revalidatePath(`/event/${event.slug}`);
   redirect(`/dashboard/events/${eventId}`);
 }
 
