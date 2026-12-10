@@ -25,6 +25,13 @@ describe("landingPageConfigSchema", () => {
     assert.equal(accepts((c) => (c.hero.imageUrl = "/uploads/11111111-2222-3333-4444-555555555555.png")), true);
   });
 
+  it("accepts this app's own Cloudinary images and rejects other Cloudinary paths", () => {
+    const own = "https://res.cloudinary.com/demo/image/upload/v1700000000/convene/11111111-2222-3333-4444-555555555555.png";
+    assert.equal(accepts((c) => (c.hero.imageUrl = own)), true);
+    assert.equal(accepts((c) => (c.hero.imageUrl = "https://res.cloudinary.com/demo/image/upload/sample.jpg")), false);
+    assert.equal(accepts((c) => (c.hero.imageUrl = "https://res.cloudinary.com.evil.example/demo/image/upload/convene/11111111-2222-3333-4444-555555555555.png")), false);
+  });
+
   it("rejects javascript: links", () => {
     assert.equal(accepts((c) => ((c.sections[0].content as { items: { websiteUrl: string }[] }).items[0].websiteUrl = "javascript:alert(1)")), false);
   });

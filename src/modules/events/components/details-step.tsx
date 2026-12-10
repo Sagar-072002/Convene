@@ -16,8 +16,8 @@ export function DetailsStep({ errors, defaults }: DetailsStepProps) {
         <FormField name="contactEmail" label="Contact email" type="email" required defaultValue={defaults?.contactEmail} errors={errors?.contactEmail} />
         <FormField name="contactPhone" label="Contact phone (optional)" type="tel" defaultValue={defaults?.contactPhone} errors={errors?.contactPhone} />
       </div>
-      <ImageUploadField name="banner" label="Event banner" maxSizeMb={5} hint="PNG, JPG or WebP, up to 5 MB" currentUrl={defaults?.bannerUrl} errors={errors?.banner} />
-      <ImageUploadField name="logo" label="Event logo" maxSizeMb={2} hint="PNG, JPG or WebP, up to 2 MB" currentUrl={defaults?.logoUrl} errors={errors?.logo} />
+      <ImageUploadField name="banner" label="Event banner" maxSizeMb={3} hint="PNG, JPG or WebP, up to 3 MB" currentUrl={defaults?.bannerUrl} errors={errors?.banner} />
+      <ImageUploadField name="logo" label="Event logo" maxSizeMb={1} hint="PNG, JPG or WebP, up to 1 MB" currentUrl={defaults?.logoUrl} errors={errors?.logo} />
     </div>
   );
 }

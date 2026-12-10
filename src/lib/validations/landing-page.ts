@@ -7,8 +7,15 @@ export const TEMPLATE_OPTIONS = ["classic"] as const;
 
 const MAX_ITEMS = 30;
 
-/** Images must be files this app stored itself; arbitrary external image URLs are not accepted. */
-const uploadedImageUrl = z.union([z.literal(""), z.string().regex(/^\/uploads\/[0-9a-f-]{36}\.(png|jpg|webp)$/, "Invalid image")]);
+/**
+ * Images must be files this app stored itself: either a local upload or one of its own Cloudinary files
+ * (convene/<uuid>). The server additionally checks that a Cloudinary URL belongs to this app's account.
+ */
+const uploadedImageUrl = z.union([
+  z.literal(""),
+  z.string().regex(/^\/uploads\/[0-9a-f-]{36}\.(png|jpg|webp)$/, "Invalid image"),
+  z.string().regex(/^https:\/\/res\.cloudinary\.com\/[a-z0-9_-]+\/image\/upload\/(v\d+\/)?convene\/[0-9a-f-]{36}\.(png|jpg|webp)$/, "Invalid image"),
+]);
 
 /** Only http(s) links, which rules out javascript: and data: URLs. */
 const httpUrl = z.union([
