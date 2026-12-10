@@ -1,9 +1,10 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { AppShell } from "@/components/layout/app-shell";
 import { ADMIN_ROUTES } from "@/lib/auth/constants";
 import { getCurrentAdmin } from "@/lib/auth/session";
-import { AdminHeader } from "@/modules/admin/components/admin-header";
+import { adminLogoutAction } from "@/modules/auth/actions";
 
 export default async function AdminPanelLayout({ children }: { children: ReactNode }) {
   // The middleware already checks the cookie; this re-checks the account in the database.
@@ -11,9 +12,8 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
   if (!admin) redirect(ADMIN_ROUTES.login);
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <AdminHeader adminName={admin.name} />
-      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
-    </div>
+    <AppShell variant="admin" user={{ name: admin.name, email: admin.email }} logoutAction={adminLogoutAction}>
+      {children}
+    </AppShell>
   );
 }
