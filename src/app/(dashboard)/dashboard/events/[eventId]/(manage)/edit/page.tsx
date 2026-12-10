@@ -19,7 +19,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ even
 
   if (event.status === "CANCELLED" || event.status === "TAKEN_DOWN") {
     return (
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-6 text-sm text-slate-600 shadow-sm">
+      <div className="rounded-2xl border border-stone-200/80 bg-white p-6 text-sm text-stone-600 shadow-sm">
         This event is {event.status === "CANCELLED" ? "cancelled" : "taken down"} and can no longer be edited.
       </div>
     );
@@ -28,8 +28,8 @@ export default async function EditEventPage({ params }: { params: Promise<{ even
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900">Edit event details</h2>
-        <p className="text-sm text-slate-500">The public link stays the same when you change the name.</p>
+        <h2 className="text-lg font-semibold text-stone-900">Edit event details</h2>
+        <p className="text-sm text-stone-500">The public link stays the same when you change the name.</p>
       </div>
       <div>
         <EventForm

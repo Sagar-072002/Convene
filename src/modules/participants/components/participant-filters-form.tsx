@@ -12,7 +12,7 @@ interface ParticipantFiltersFormProps {
   categories: { id: string; name: string }[];
 }
 
-const FIELD = cn(INPUT_BASE, "h-9 border-slate-300");
+const FIELD = cn(INPUT_BASE, "h-9 border-stone-300");
 
 /** Plain GET form: filters live in the URL, so results are shareable and need no client JavaScript. */
 export function ParticipantFiltersForm({ eventId, filters, categories }: ParticipantFiltersFormProps) {
@@ -20,19 +20,19 @@ export function ParticipantFiltersForm({ eventId, filters, categories }: Partici
   const hasFilters = Boolean(filters.q || filters.category || filters.from || filters.to);
 
   return (
-    <form method="get" action={basePath} className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+    <form method="get" action={basePath} className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-sm">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div>
-          <label htmlFor="q" className="mb-1 block text-xs font-medium text-slate-600">
+          <label htmlFor="q" className="mb-1 block text-xs font-medium text-stone-600">
             Search
           </label>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
             <input id="q" name="q" defaultValue={filters.q} maxLength={100} placeholder="Name, email or phone" className={cn(FIELD, "pl-9")} />
           </div>
         </div>
         <div>
-          <label htmlFor="category" className="mb-1 block text-xs font-medium text-slate-600">
+          <label htmlFor="category" className="mb-1 block text-xs font-medium text-stone-600">
             Ticket category
           </label>
           <select id="category" name="category" defaultValue={filters.category ?? ""} className={FIELD}>
@@ -45,13 +45,13 @@ export function ParticipantFiltersForm({ eventId, filters, categories }: Partici
           </select>
         </div>
         <div>
-          <label htmlFor="from" className="mb-1 block text-xs font-medium text-slate-600">
+          <label htmlFor="from" className="mb-1 block text-xs font-medium text-stone-600">
             Registered from
           </label>
           <input id="from" name="from" type="date" defaultValue={filters.from} className={FIELD} />
         </div>
         <div>
-          <label htmlFor="to" className="mb-1 block text-xs font-medium text-slate-600">
+          <label htmlFor="to" className="mb-1 block text-xs font-medium text-stone-600">
             Registered to
           </label>
           <input id="to" name="to" type="date" defaultValue={filters.to} className={FIELD} />

@@ -2,8 +2,10 @@ import "server-only";
 
 import { EventStatus, type Prisma } from "@prisma/client";
 
+import { fillDailyCounts, type DailyCount } from "@/lib/chart";
 import { startOfToday } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
+import { computeAttentionItems } from "./attention";
 import type { DashboardStats, EventCardData, EventSummary, RecentRegistration } from "./types";
 
 const LIST_LIMIT = 5;
@@ -26,14 +28,15 @@ function toEventSummary({ _count, ...event }: EventSummaryRow): EventSummary {
 
 export async function getDashboardStats(organizationId: string): Promise<DashboardStats> {
   const today = startOfToday();
-  const [totalEvents, activeEvents, totalRegistrations] = await Promise.all([
+  const [totalEvents, activeEvents, totalRegistrations, checkedIn] = await Promise.all([
     prisma.event.count({ where: { organizationId } }),
     prisma.event.count({
       where: { organizationId, status: EventStatus.PUBLISHED, date: { gte: today } },
     }),
     prisma.registration.count({ where: { event: { organizationId } } }),
+    prisma.registration.count({ where: { event: { organizationId }, checkedInAt: { not: null } } }),
   ]);
-  return { totalEvents, activeEvents, totalRegistrations };
+  return { totalEvents, activeEvents, totalRegistrations, checkedIn };
 }
 
 export async function getUpcomingEvents(organizationId: string): Promise<EventSummary[]> {
@@ -130,4 +133,65 @@ export async function getEventStatusCounts(organizationId: string): Promise<Reco
   const counts: Record<EventStatus, number> = { DRAFT: 0, PUBLISHED: 0, CLOSED: 0, CANCELLED: 0, TAKEN_DOWN: 0 };
   for (const row of rows) counts[row.status] = row._count._all;
   return counts;
+}
+
+/** Lightweight event list for the Ctrl+K quick switcher. */
+export function getEventsForSearch(organizationId: string) {
+  return prisma.event.findMany({
+    where: { organizationId },
+    orderBy: { updatedAt: "desc" },
+    take: 50,
+    select: { id: true, name: true, status: true },
+  });
+}
+
+/** Registrations per UTC day across all of the organization's events, for the last 30 days. */
+export async function getOrganizationRegistrationsPerDay(organizationId: string): Promise<DailyCount[]> {
+  const days = 30;
+  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  const rows = await prisma.$queryRaw<{ day: Date; count: number }[]>`
+    SELECT date_trunc('day', r."createdAt" AT TIME ZONE 'UTC') AS day, COUNT(*)::int AS count
+    FROM "registrations" r
+    JOIN "events" e ON e."id" = r."eventId"
+    WHERE e."organizationId" = ${organizationId} AND r."createdAt" >= ${since}
+    GROUP BY 1
+    ORDER BY 1
+  `;
+  return fillDailyCounts(
+    rows.map((row) => ({ date: new Date(row.day).toISOString().slice(0, 10), count: row.count })),
+    days,
+  );
+}
+
+/** Events with the facts the "needs attention" rules look at. */
+export async function getAttentionItems(organizationId: string) {
+  const events = await prisma.event.findMany({
+    where: { organizationId, status: { in: ["DRAFT", "PUBLISHED"] } },
+    select: {
+      id: true,
+      name: true,
+      status: true,
+      date: true,
+      registrationEnd: true,
+      maxRegistrations: true,
+      _count: { select: { registrations: true, ticketCategories: true } },
+      ticketCategories: { select: { quantity: true } },
+    },
+  });
+
+  return computeAttentionItems(
+    events.map((event) => {
+      const seats = event.ticketCategories.reduce((sum, category) => sum + category.quantity, 0);
+      return {
+        id: event.id,
+        name: event.name,
+        status: event.status,
+        date: event.date,
+        registrationEnd: event.registrationEnd,
+        ticketCategoryCount: event._count.ticketCategories,
+        registrationCount: event._count.registrations,
+        capacity: event.maxRegistrations === null ? seats : Math.min(seats, event.maxRegistrations),
+      };
+    }),
+  );
 }

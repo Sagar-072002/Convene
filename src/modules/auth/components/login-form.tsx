@@ -29,9 +29,9 @@ export function LoginForm() {
       <Button type="submit" size="lg" isLoading={isPending} className="w-full">
         {isPending ? "Logging in..." : "Log in"}
       </Button>
-      <p className="text-center text-sm text-slate-600">
+      <p className="text-center text-sm text-stone-600">
         New to Convene?{" "}
-        <Link href={AUTH_ROUTES.register} className="font-semibold text-indigo-600 hover:text-indigo-700">
+        <Link href={AUTH_ROUTES.register} className="font-semibold text-brand-600 hover:text-brand-700">
           Create an account
         </Link>
       </p>

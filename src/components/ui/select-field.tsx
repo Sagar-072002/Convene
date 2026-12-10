@@ -16,10 +16,10 @@ export function SelectField({ name, label, options, placeholder, errors, classNa
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={name} className="block text-sm font-medium text-slate-700">
+      <label htmlFor={name} className="block text-sm font-medium text-stone-700">
         {label}
       </label>
-      <select id={name} name={name} aria-invalid={hasError} className={cn(INPUT_BASE, "h-10", hasError ? "border-red-400" : "border-slate-300", className)} {...selectProps}>
+      <select id={name} name={name} aria-invalid={hasError} className={cn(INPUT_BASE, "h-10", hasError ? "border-red-400" : "border-stone-300", className)} {...selectProps}>
         {placeholder && (
           <option value="" disabled>
             {placeholder}

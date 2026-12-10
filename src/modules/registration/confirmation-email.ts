@@ -40,8 +40,8 @@ export function buildConfirmationEmail(data: ConfirmationEmailData): MailMessage
       <tr><td>
         <h1 style="margin:0 0 8px;font-size:22px;">You're registered!</h1>
         <p style="margin:0 0 20px;color:#475569;">Hi ${escapeHtml(data.fullName)}, your spot at <strong>${escapeHtml(data.eventName)}</strong> is confirmed.</p>
-        <div style="background:#eef2ff;border-radius:8px;padding:16px;text-align:center;margin-bottom:20px;">
-          <div style="font-size:12px;color:#4338ca;text-transform:uppercase;letter-spacing:1px;">Registration ID</div>
+        <div style="background:#effafa;border-radius:8px;padding:16px;text-align:center;margin-bottom:20px;">
+          <div style="font-size:12px;color:#006868;text-transform:uppercase;letter-spacing:1px;">Registration ID</div>
           <div style="font-size:24px;font-weight:bold;letter-spacing:2px;">${escapeHtml(data.registrationCode)}</div>
         </div>
         <table role="presentation" width="100%" cellpadding="6" style="font-size:14px;">
@@ -49,7 +49,7 @@ export function buildConfirmationEmail(data: ConfirmationEmailData): MailMessage
           <tr><td style="color:#64748b;">When</td><td>${escapeHtml(when)}</td></tr>
           <tr><td style="color:#64748b;">Where</td><td>${escapeHtml(where)}</td></tr>
         </table>
-        <p style="margin:24px 0 0;"><a href="${escapeHtml(data.confirmationUrl)}" style="background:#4f46e5;color:#ffffff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold;">View confirmation</a></p>
+        <p style="margin:24px 0 0;"><a href="${escapeHtml(data.confirmationUrl)}" style="background:#008080;color:#ffffff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold;">View confirmation</a></p>
       </td></tr>
     </table>
   </td></tr></table>

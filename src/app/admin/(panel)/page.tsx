@@ -14,12 +14,12 @@ export default async function AdminOverviewPage() {
     <div>
       <PageHeader title="Platform overview" description="Activity across every organization on Convene." />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <StatCard label="Organizations" value={stats.organizations} icon={Building2} tone="indigo" hint="Registered accounts" />
-        <StatCard label="Active organizations" value={stats.activeOrganizations} icon={UserCheck} tone="emerald" hint="Able to log in" />
-        <StatCard label="Total events" value={stats.events} icon={CalendarDays} tone="sky" hint="In every status" />
-        <StatCard label="Published events" value={stats.publishedEvents} icon={Radio} tone="emerald" hint="Currently live" />
-        <StatCard label="Taken-down events" value={stats.takenDownEvents} icon={ShieldAlert} tone="rose" hint="Removed by an admin" />
-        <StatCard label="Registrations" value={stats.registrations} icon={Users} tone="amber" hint="Across the whole platform" />
+        <StatCard label="Organizations" value={stats.organizations} icon={Building2} hint="Registered accounts" />
+        <StatCard label="Active organizations" value={stats.activeOrganizations} icon={UserCheck} hint="Able to log in" />
+        <StatCard label="Total events" value={stats.events} icon={CalendarDays} hint="In every status" />
+        <StatCard label="Published events" value={stats.publishedEvents} icon={Radio} hint="Currently live" />
+        <StatCard label="Taken-down events" value={stats.takenDownEvents} icon={ShieldAlert} hint="Removed by an admin" />
+        <StatCard label="Registrations" value={stats.registrations} icon={Users} hint="Across the whole platform" />
       </div>
     </div>
   );

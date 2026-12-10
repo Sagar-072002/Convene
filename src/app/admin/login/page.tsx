@@ -8,22 +8,18 @@ export const metadata: Metadata = { title: "Admin login | Convene", robots: { in
 
 export default function AdminLoginPage() {
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-4 py-10">
-      <div className="pointer-events-none absolute -right-32 -top-32 size-[32rem] rounded-full bg-indigo-600/25 blur-3xl" aria-hidden="true" />
-      <div className="pointer-events-none absolute -bottom-40 -left-24 size-[28rem] rounded-full bg-violet-600/20 blur-3xl" aria-hidden="true" />
-
+    <main className="relative flex min-h-screen items-center justify-center bg-brand-950 px-4 py-10">
+      <div className="bg-dots pointer-events-none absolute inset-0 opacity-20 [filter:invert(1)]" aria-hidden="true" />
       <div className="relative w-full max-w-md animate-slide-up">
         <div className="mb-8 flex justify-center">
           <Logo light />
         </div>
-        <div className="rounded-2xl bg-white p-8 shadow-2xl ring-1 ring-white/10">
+        <div className="rounded-xl bg-white p-8 shadow-2xl">
           <div className="mb-6 flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600" aria-hidden="true">
-              <ShieldCheck className="size-5" />
-            </span>
+            <ShieldCheck className="size-6 text-brand-700" aria-hidden="true" />
             <div>
-              <h1 className="text-lg font-semibold text-slate-900">Platform admin</h1>
-              <p className="text-sm text-slate-500">Restricted area. Sign in to continue.</p>
+              <h1 className="font-display text-2xl font-semibold text-stone-900">Platform admin</h1>
+              <p className="text-sm text-stone-500">Restricted area. Sign in to continue.</p>
             </div>
           </div>
           <AdminLoginForm />

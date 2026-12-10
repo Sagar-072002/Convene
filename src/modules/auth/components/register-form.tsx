@@ -41,9 +41,9 @@ export function RegisterForm() {
       <Button type="submit" size="lg" isLoading={isPending} className="w-full">
         {isPending ? "Creating account..." : "Create account"}
       </Button>
-      <p className="text-center text-sm text-slate-600">
+      <p className="text-center text-sm text-stone-600">
         Already registered?{" "}
-        <Link href={AUTH_ROUTES.login} className="font-semibold text-indigo-600 hover:text-indigo-700">
+        <Link href={AUTH_ROUTES.login} className="font-semibold text-brand-600 hover:text-brand-700">
           Log in
         </Link>
       </p>

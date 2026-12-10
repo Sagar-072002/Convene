@@ -1,9 +1,38 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f6f5f1;
+  --foreground: #1c1917;
   color-scheme: light;
+}
+
+@theme {
+  /* Primary: teal. brand-600 is the brand color #008080. */
+  --color-brand-50: #effafa;
+  --color-brand-100: #d4f1f0;
+  --color-brand-200: #a9e2e1;
+  --color-brand-300: #74cccc;
+  --color-brand-400: #38aeae;
+  --color-brand-500: #139696;
+  --color-brand-600: #008080;
+  --color-brand-700: #006666;
+  --color-brand-800: #005050;
+  --color-brand-900: #033f3f;
+  --color-brand-950: #012a2a;
+
+  /* Secondary: saffron, for highlights and a second data color. */
+  --color-accent-50: #fff8eb;
+  --color-accent-100: #fdeac4;
+  --color-accent-200: #fad489;
+  --color-accent-300: #f6b94c;
+  --color-accent-400: #f0a024;
+  --color-accent-500: #e08a0c;
+  --color-accent-600: #c26d08;
+  --color-accent-700: #9c500c;
+  --color-accent-800: #7e3f10;
+
+  --animate-fade-in: fade-in 0.2s ease-out both;
+  --animate-slide-up: slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @theme inline {
@@ -11,8 +40,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --animate-fade-in: fade-in 0.25s ease-out both;
-  --animate-slide-up: slide-up 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* Inline, because the font variable is defined on <body>, not :root. */
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
 }
 
 @keyframes fade-in {
@@ -21,7 +50,7 @@
 }
 
 @keyframes slide-up {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -41,19 +70,21 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3 {
-  letter-spacing: -0.015em;
-}
-
 ::selection {
-  background: #c7d2fe;
-  color: #1e1b4b;
+  background: #a9e2e1;
+  color: #012a2a;
 }
 
 /* One consistent, visible keyboard focus ring everywhere. */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid #6366f1;
+  outline: 2px solid #139696;
   outline-offset: 2px;
+}
+
+/* Subtle dotted texture used behind empty areas instead of decorative gradients. */
+.bg-dots {
+  background-image: radial-gradient(circle, rgb(28 25 23 / 0.09) 1px, transparent 1px);
+  background-size: 14px 14px;
 }
 
 @media (prefers-reduced-motion: reduce) {

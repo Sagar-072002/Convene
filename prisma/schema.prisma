@@ -139,9 +139,9 @@ model TicketCategory {
 }
 
 model Registration {
-  id               String   @id @default(cuid())
+  id               String    @id @default(cuid())
   /// Human-readable unique ID shown to the participant, e.g. CNV-8F3K2Q
-  registrationCode String   @unique
+  registrationCode String    @unique
   eventId          String
   ticketCategoryId String
   fullName         String
@@ -149,7 +149,9 @@ model Registration {
   phone            String?
   /// Submitted dynamic form answers keyed by FormField id
   answers          Json
-  createdAt        DateTime @default(now())
+  /// Set when the participant is checked in at the event
+  checkedInAt      DateTime?
+  createdAt        DateTime  @default(now())
 
   event          Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
   ticketCategory TicketCategory @relation(fields: [ticketCategoryId], references: [id])

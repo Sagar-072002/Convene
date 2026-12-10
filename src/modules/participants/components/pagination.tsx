@@ -28,8 +28,8 @@ export function Pagination({ page, pageCount, hrefForPage }: PaginationProps) {
           Previous
         </span>
       )}
-      <span className="text-sm text-slate-600">
-        Page <span className="font-semibold text-slate-900">{page}</span> of {pageCount}
+      <span className="text-sm text-stone-600">
+        Page <span className="font-semibold text-stone-900">{page}</span> of {pageCount}
       </span>
       {page < pageCount ? (
         <Link href={hrefForPage(page + 1)} className={buttonClasses({ variant: "secondary", size: "sm" })}>

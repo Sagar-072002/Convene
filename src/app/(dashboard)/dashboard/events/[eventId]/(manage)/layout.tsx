@@ -8,6 +8,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { AUTH_ROUTES } from "@/lib/auth/constants";
 import { getCurrentOrganization } from "@/lib/auth/session";
+import { DuplicateEventButton } from "@/modules/events/components/duplicate-event-button";
 import { EventNav } from "@/modules/events/components/event-nav";
 import { getOwnedEvent } from "@/modules/events/queries";
 import { PUBLIC_STATUSES } from "@/modules/publishing/status";
@@ -36,6 +37,7 @@ export default async function ManageEventLayout({ children, params }: ManageLayo
         className="mb-4"
         actions={
           <>
+            <DuplicateEventButton eventId={event.id} />
             <Link href={`/dashboard/events/${event.id}/preview`} target="_blank" className={buttonClasses({ variant: "secondary" })}>
               Preview page
             </Link>

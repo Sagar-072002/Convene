@@ -12,7 +12,7 @@ import { randomSlugSuffix, slugify } from "@/lib/slug";
 import { saveImageFromForm, storage, UploadError } from "@/lib/storage";
 import { eventSchema, eventUpdateSchema, type EventInput } from "@/lib/validations/event";
 import { landingPageConfigSchema } from "@/lib/validations/landing-page";
-import { collectUploadedImageUrls } from "@/modules/landing-page/defaults";
+import { collectUploadedImageUrls, stripUploadedImages } from "@/modules/landing-page/defaults";
 import type { FormState } from "@/types/form";
 import { getOwnedEvent } from "./queries";
 
@@ -165,4 +165,81 @@ export async function deleteEventAction(eventId: string, confirmationName: strin
   await Promise.all(imageUrls.filter((url): url is string => Boolean(url)).map((url) => storage.remove(url)));
   revalidatePath("/dashboard");
   redirect("/dashboard");
+}
+
+export type DuplicateEventResult = { ok: false; message: string };
+
+/**
+ * Creates a draft copy of an event: same details, landing page, form and ticket categories, but no
+ * registrations and no uploaded images (so the two events never share a stored file).
+ */
+export async function duplicateEventAction(eventId: string): Promise<DuplicateEventResult> {
+  const organization = await getCurrentOrganization();
+  if (!organization) redirect(AUTH_ROUTES.login);
+  const source = await getOwnedEvent(eventId, organization.id);
+  if (!source) return { ok: false, message: "Event not found." };
+
+  const [landingPage, formFields, ticketCategories] = await Promise.all([
+    prisma.landingPage.findUnique({ where: { eventId } }),
+    prisma.formField.findMany({ where: { eventId }, orderBy: { position: "asc" } }),
+    prisma.ticketCategory.findMany({ where: { eventId }, orderBy: { position: "asc" } }),
+  ]);
+
+  const parsedLanding = landingPage
+    ? landingPageConfigSchema.safeParse({ template: landingPage.template, hero: landingPage.hero, theme: landingPage.theme, sections: landingPage.sections })
+    : null;
+  const landingData = parsedLanding?.success ? stripUploadedImages(parsedLanding.data) : null;
+
+  const name = `${source.name} (Copy)`.slice(0, 120);
+  const baseSlug = slugify(name);
+
+  for (let attempt = 0; attempt < MAX_SLUG_ATTEMPTS; attempt++) {
+    const slug = attempt === 0 ? baseSlug : `${baseSlug}-${randomSlugSuffix()}`;
+    try {
+      const copy = await prisma.event.create({
+        data: {
+          organizationId: organization.id,
+          name,
+          slug,
+          description: source.description,
+          category: source.category,
+          date: source.date,
+          startTime: source.startTime,
+          endTime: source.endTime,
+          mode: source.mode,
+          venue: source.venue,
+          organizerName: source.organizerName,
+          contactEmail: source.contactEmail,
+          contactPhone: source.contactPhone,
+          maxRegistrations: source.maxRegistrations,
+          status: "DRAFT",
+          ...(landingData ? { landingPage: { create: { template: landingData.template, hero: landingData.hero, theme: landingData.theme, sections: landingData.sections } } } : {}),
+          formFields: {
+            create: formFields.map((field) => ({
+              label: field.label,
+              type: field.type,
+              required: field.required,
+              presetKey: field.presetKey,
+              position: field.position,
+              ...(field.options !== null ? { options: field.options } : {}),
+              ...(field.validation !== null ? { validation: field.validation } : {}),
+            })),
+          },
+          ticketCategories: { create: ticketCategories.map((category) => ({ name: category.name, quantity: category.quantity, position: category.position })) },
+        },
+        select: { id: true },
+      });
+      revalidatePath("/dashboard", "layout");
+      redirect(`/dashboard/events/${copy.id}`);
+    } catch (error) {
+      // redirect() works by throwing; let it through.
+      if (error instanceof Error && "digest" in error && String((error as { digest?: unknown }).digest).startsWith("NEXT_REDIRECT")) throw error;
+      const isSlugCollision = error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+      if (!isSlugCollision) {
+        console.error("Duplicating event failed", error);
+        return { ok: false, message: "Could not duplicate the event. Please try again." };
+      }
+    }
+  }
+  return { ok: false, message: "Could not create a unique link for the copy. Please try again." };
 }

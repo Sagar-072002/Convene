@@ -36,23 +36,23 @@ export function ScheduleStep({ errors, defaults }: ScheduleStepProps) {
       </div>
 
       <fieldset className="space-y-1.5">
-        <legend className="text-sm font-medium text-slate-700">Event type</legend>
+        <legend className="text-sm font-medium text-stone-700">Event type</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {MODE_OPTIONS.map((option) => (
             <label
               key={option.value}
               className={cn(
-                "flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition-colors focus-within:ring-2 focus-within:ring-indigo-500/40",
-                mode === option.value ? "border-indigo-500 bg-indigo-50/60 ring-2 ring-indigo-500/20" : "border-slate-200 hover:border-slate-300",
+                "flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition-colors focus-within:ring-2 focus-within:ring-brand-500/40",
+                mode === option.value ? "border-brand-500 bg-brand-50/60 ring-2 ring-brand-500/20" : "border-stone-200 hover:border-stone-300",
               )}
             >
               <input type="radio" name="mode" value={option.value} checked={mode === option.value} onChange={() => setMode(option.value)} className="sr-only" />
-              <span className={cn("flex size-9 items-center justify-center rounded-lg", mode === option.value ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-500")} aria-hidden="true">
+              <span className={cn("flex size-9 items-center justify-center rounded-lg", mode === option.value ? "bg-brand-600 text-white" : "bg-stone-100 text-stone-500")} aria-hidden="true">
                 <option.icon className="size-4" />
               </span>
               <span>
-                <span className="block text-sm font-medium text-slate-900">{option.label}</span>
-                <span className="block text-xs text-slate-500">{option.description}</span>
+                <span className="block text-sm font-medium text-stone-900">{option.label}</span>
+                <span className="block text-xs text-stone-500">{option.description}</span>
               </span>
             </label>
           ))}

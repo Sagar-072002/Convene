@@ -72,10 +72,10 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                 key={tab.label}
                 href={tabHref(tab.value)}
                 aria-current={active ? "page" : undefined}
-                className={cn("flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors", active ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100")}
+                className={cn("flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors", active ? "bg-stone-900 text-white" : "text-stone-600 hover:bg-stone-100")}
               >
                 {tab.label}
-                <span className={cn("rounded-full px-1.5 text-[11px] font-semibold", active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500")}>{count}</span>
+                <span className={cn("rounded-full px-1.5 text-[11px] font-semibold", active ? "bg-white/20 text-white" : "bg-stone-100 text-stone-500")}>{count}</span>
               </Link>
             );
           })}
@@ -86,8 +86,8 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           <label htmlFor="event-search" className="sr-only">
             Search events
           </label>
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-          <input id="event-search" name="q" defaultValue={search} maxLength={100} placeholder="Search events" className={cn(INPUT_BASE, "h-9 border-slate-300 pl-9")} />
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+          <input id="event-search" name="q" defaultValue={search} maxLength={100} placeholder="Search events" className={cn(INPUT_BASE, "h-9 border-stone-300 pl-9")} />
         </form>
       </div>
 

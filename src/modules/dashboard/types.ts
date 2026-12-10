@@ -4,6 +4,7 @@ export interface DashboardStats {
   totalEvents: number;
   activeEvents: number;
   totalRegistrations: number;
+  checkedIn: number;
 }
 
 export interface EventSummary {

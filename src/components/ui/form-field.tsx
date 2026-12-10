@@ -23,18 +23,18 @@ export function FormField({ name, label, errors, hint, icon: Icon, className, ty
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={name} className="block text-sm font-medium text-slate-700">
+      <label htmlFor={name} className="block text-sm font-medium text-stone-700">
         {label}
       </label>
       <div className="relative">
-        {Icon && <Icon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />}
+        {Icon && <Icon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />}
         <input
           id={name}
           name={name}
           type={isPassword && revealed ? "text" : type}
           aria-invalid={hasError}
           aria-describedby={hasError ? errorId : hint ? hintId : undefined}
-          className={cn(INPUT_BASE, "h-10", Icon && "pl-9", isPassword && "pr-10", hasError ? "border-red-400 focus:border-red-500 focus:ring-red-500/15" : "border-slate-300", className)}
+          className={cn(INPUT_BASE, "h-10", Icon && "pl-9", isPassword && "pr-10", hasError ? "border-red-400 focus:border-red-500 focus:ring-red-500/15" : "border-stone-300", className)}
           {...inputProps}
         />
         {isPassword && (
@@ -42,14 +42,14 @@ export function FormField({ name, label, errors, hint, icon: Icon, className, ty
             type="button"
             onClick={() => setRevealed((current) => !current)}
             aria-label={revealed ? "Hide password" : "Show password"}
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-stone-400 hover:text-stone-700"
           >
             {revealed ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>
         )}
       </div>
       {hint && !hasError && (
-        <p id={hintId} className="text-xs text-slate-500">
+        <p id={hintId} className="text-xs text-stone-500">
           {hint}
         </p>
       )}

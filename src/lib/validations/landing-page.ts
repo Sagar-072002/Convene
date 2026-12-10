@@ -93,7 +93,7 @@ export const landingPageConfigSchema = z.object({
   template: z.enum(TEMPLATE_OPTIONS),
   hero: z.object({ heading: text(120), subheading: text(250), imageUrl: uploadedImageUrl }),
   theme: z.object({
-    primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a hex color like #4f46e5"),
+    primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a hex color like #008080"),
     font: z.enum(FONT_OPTIONS),
     appearance: z.enum(APPEARANCE_OPTIONS),
   }),

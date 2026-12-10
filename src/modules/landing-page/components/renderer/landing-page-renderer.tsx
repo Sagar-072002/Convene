@@ -1,9 +1,10 @@
-import { CalendarDays, Clock, Globe, MapPin } from "lucide-react";
+import { CalendarDays, CalendarPlus, Clock, Globe, MapPin } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 
 /** React styles accept CSS custom properties, which CSSProperties does not list. */
 type ThemeStyle = CSSProperties & Record<`--${string}`, string>;
 
+import { CopyLinkButton } from "@/components/ui/copy-link-button";
 import { getReadableTextColor } from "@/lib/color";
 import { formatDate } from "@/lib/format";
 import type { LandingPageConfig } from "@/lib/validations/landing-page";
@@ -33,6 +34,8 @@ interface LandingPageRendererProps {
   config: LandingPageConfig;
   /** Slot for the registration area (ticket picker and form), supplied by the public page. */
   registrationSlot?: ReactNode;
+  /** Public-page extras: a calendar download and a shareable link. Left out in previews. */
+  extras?: { calendarHref: string; shareUrl: string };
 }
 
 const FONT_STACKS = {
@@ -42,15 +45,15 @@ const FONT_STACKS = {
 } as const;
 
 const APPEARANCE_VARS = {
-  light: { "--page-bg": "#ffffff", "--text": "#0f172a", "--muted": "#475569", "--surface": "#f8fafc", "--border": "#e2e8f0" },
-  dark: { "--page-bg": "#0b1020", "--text": "#f1f5f9", "--muted": "#94a3b8", "--surface": "#141b2e", "--border": "#232d47" },
+  light: { "--page-bg": "#ffffff", "--text": "#1c1917", "--muted": "#57534e", "--surface": "#faf9f7", "--border": "#e7e5e0" },
+  dark: { "--page-bg": "#111514", "--text": "#f5f5f4", "--muted": "#a8a29e", "--surface": "#1a201f", "--border": "#2b3331" },
 } as const;
 
 /**
  * The one component that draws a landing page. The editor preview, the full-page preview and
  * the public event page all use it, so what organizers preview is exactly what visitors see.
  */
-export function LandingPageRenderer({ event, config, registrationSlot }: LandingPageRendererProps) {
+export function LandingPageRenderer({ event, config, registrationSlot, extras }: LandingPageRendererProps) {
   const { theme, hero, sections } = config;
   const style: ThemeStyle = {
     ...APPEARANCE_VARS[theme.appearance],
@@ -76,33 +79,44 @@ export function LandingPageRenderer({ event, config, registrationSlot }: Landing
 
   return (
     <div style={style} className="min-h-full">
-      <header className="relative isolate overflow-hidden" style={{ background: "linear-gradient(135deg, var(--brand), var(--brand-deep))", color: heroText }}>
+      <header className="relative isolate overflow-hidden" style={{ backgroundColor: "var(--brand-deep)", color: heroText }}>
         {bannerUrl && (
           <>
             <SafeImage src={bannerUrl} alt="" size={1200} className="absolute inset-0 -z-10 size-full object-cover" />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/45 to-black/25" aria-hidden="true" />
+            <div className="absolute inset-0 -z-10 bg-black/60" aria-hidden="true" />
           </>
         )}
         <div className="mx-auto max-w-4xl px-4 pb-14 pt-10 sm:pb-20 sm:pt-14">
           <div className="flex items-center gap-3">
-            {event.logoUrl && <SafeImage src={event.logoUrl} alt={`${event.name} logo`} size={56} className="size-14 rounded-xl bg-white/90 object-cover p-0.5 shadow-lg" />}
-            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider backdrop-blur">{event.category}</span>
+            {event.logoUrl && <SafeImage src={event.logoUrl} alt={`${event.name} logo`} size={56} className="size-14 rounded-lg bg-white object-cover p-0.5" />}
+            <span className="rounded border border-white/40 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider">{event.category}</span>
           </div>
-          <h1 className="mt-6 max-w-3xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">{heading}</h1>
+          <h1 className="mt-6 max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">{heading}</h1>
           {hero.subheading && <p className="mt-4 max-w-2xl text-lg leading-relaxed opacity-90 sm:text-xl">{hero.subheading}</p>}
           <ul className="mt-8 flex flex-wrap gap-2.5">
             {chips.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-2 text-sm font-medium backdrop-blur">
+              <li key={text} className="flex items-center gap-2 rounded-md border border-white/35 px-3 py-1.5 text-sm font-medium">
                 <Icon className="size-4 shrink-0" aria-hidden="true" />
                 {text}
               </li>
             ))}
           </ul>
-          {registrationSlot && (
-            <a href="#register" className="mt-8 inline-flex items-center rounded-xl bg-white px-6 py-3 text-sm font-bold text-slate-900 shadow-lg transition hover:scale-[1.02] hover:shadow-xl">
-              Register now
-            </a>
-          )}
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            {registrationSlot && (
+              <a href="#register" className="inline-flex items-center rounded-lg bg-white px-6 py-3 text-sm font-bold text-stone-900 transition hover:bg-stone-100">
+                Register now
+              </a>
+            )}
+            {extras && (
+              <>
+                <a href={extras.calendarHref} className="inline-flex items-center gap-2 rounded-lg border border-white/40 px-4 py-3 text-sm font-semibold transition hover:bg-white/10">
+                  <CalendarPlus className="size-4" aria-hidden="true" />
+                  Add to calendar
+                </a>
+                <CopyLinkButton url={extras.shareUrl} label="Share" className="rounded-lg border border-white/40 px-4 py-3 text-sm font-semibold transition hover:bg-white/10" />
+              </>
+            )}
+          </div>
         </div>
       </header>
 

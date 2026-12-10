@@ -16,7 +16,7 @@ const HTML_INPUT_TYPES = { SHORT_TEXT: "text", EMAIL: "email", PHONE: "tel", NUM
 
 function FieldControl({ field, inputId, hasError, disabled }: { field: FormFieldConfig; inputId: string; hasError: boolean; disabled: boolean }) {
   const name = fieldInputName(field.id);
-  const classes = cn(INPUT_BASE, "disabled:cursor-not-allowed", hasError ? "border-red-400" : "border-slate-300");
+  const classes = cn(INPUT_BASE, "disabled:cursor-not-allowed", hasError ? "border-red-400" : "border-stone-300");
   const { minLength, maxLength, min, max } = field.validation;
 
   switch (field.type) {
@@ -39,8 +39,8 @@ function FieldControl({ field, inputId, hasError, disabled }: { field: FormField
       return (
         <div className="grid gap-2 sm:grid-cols-2" role={field.type === "RADIO" ? "radiogroup" : "group"} aria-labelledby={`${inputId}-label`}>
           {field.options.map((option) => (
-            <label key={option} className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 transition-colors has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50/60 hover:border-slate-300">
-              <input type={inputType} name={name} value={option} disabled={disabled} className="size-4 accent-indigo-600" />
+            <label key={option} className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-800 transition-colors has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50/60 hover:border-stone-300">
+              <input type={inputType} name={name} value={option} disabled={disabled} className="size-4 accent-brand-600" />
               {option}
             </label>
           ))}
@@ -75,7 +75,7 @@ export function DynamicFormFields({ fields, errors, disabled = false, idPrefix =
         const error = errors?.[field.id];
         return (
           <div key={field.id} className="space-y-1.5">
-            <label id={`${inputId}-label`} htmlFor={inputId} className="block text-sm font-medium text-slate-800">
+            <label id={`${inputId}-label`} htmlFor={inputId} className="block text-sm font-medium text-stone-800">
               {field.label}
               {field.required && (
                 <span className="ml-0.5 text-red-500" aria-hidden="true">

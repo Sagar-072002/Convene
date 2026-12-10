@@ -78,15 +78,15 @@ export function EventForm({ action, submitLabel, defaults }: EventFormProps) {
   const stepClass = (index: number) => (index === step ? "block animate-fade-in" : "hidden");
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} noValidate className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-      <div className="border-b border-slate-100 px-5 py-5 sm:px-8">
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm">
+      <div className="border-b border-stone-100 px-5 py-5 sm:px-8">
         <StepIndicator steps={EVENT_FORM_STEPS} currentStep={step} />
       </div>
 
       <div className="space-y-6 px-5 py-6 sm:px-8">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">{EVENT_FORM_STEPS[step]}</h2>
-          <p className="text-sm text-slate-500">{EVENT_STEP_DESCRIPTIONS[step]}</p>
+          <h2 className="text-lg font-semibold text-stone-900">{EVENT_FORM_STEPS[step]}</h2>
+          <p className="text-sm text-stone-500">{EVENT_STEP_DESCRIPTIONS[step]}</p>
         </div>
         <Alert message={state.message} />
 
@@ -101,11 +101,11 @@ export function EventForm({ action, submitLabel, defaults }: EventFormProps) {
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-8">
+      <div className="flex items-center justify-between gap-3 border-t border-stone-100 bg-stone-50/70 px-5 py-4 sm:px-8">
         <Button type="button" variant="secondary" onClick={() => setStep((current) => current - 1)} disabled={step === 0 || isPending} leftIcon={<ArrowLeft className="size-4" />}>
           Back
         </Button>
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-stone-500">
           Step {step + 1} of {EVENT_FORM_STEPS.length}
         </span>
         {step < LAST_STEP ? (

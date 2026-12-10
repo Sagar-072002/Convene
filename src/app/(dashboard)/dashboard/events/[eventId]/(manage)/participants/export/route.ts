@@ -21,10 +21,10 @@ export async function GET(request: Request, { params }: RouteContext): Promise<R
   const filters = parseParticipantFilters(Object.fromEntries(new URL(request.url).searchParams));
   const [fields, participants] = await Promise.all([getFormFields(event.id), getAllParticipants(event.id, filters)]);
 
-  const header = ["Registration ID", "Registered at", "Ticket category", ...fields.map((field) => field.label)];
+  const header = ["Registration ID", "Registered at", "Ticket category", "Checked in at", ...fields.map((field) => field.label)];
   const rows = participants.map((participant) => {
     const answers = (participant.answers ?? {}) as Record<string, unknown>;
-    return [participant.registrationCode, participant.createdAt.toISOString(), participant.ticketCategory.name, ...fields.map((field) => answers[field.id])];
+    return [participant.registrationCode, participant.createdAt.toISOString(), participant.ticketCategory.name, participant.checkedInAt?.toISOString() ?? "", ...fields.map((field) => answers[field.id])];
   });
 
   // The BOM makes Excel open the file as UTF-8, so names with accents display correctly.

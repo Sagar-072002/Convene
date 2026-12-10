@@ -26,10 +26,10 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
       {events.length === 0 ? (
         <EmptyState icon={CalendarDays} message={search ? "No events match your search." : "No events have been created yet."} />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm">
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50/80 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <thead className="border-b border-stone-200 bg-stone-50/80 text-left text-xs font-semibold uppercase tracking-wide text-stone-500">
                 <tr>
                   <th scope="col" className="px-4 py-3">Event</th>
                   <th scope="col" className="hidden px-4 py-3 md:table-cell">Date</th>
@@ -38,27 +38,27 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                   <th scope="col" className="px-4 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-stone-100">
                 {events.map((event) => {
                   const isPublic = PUBLIC_STATUSES.includes(event.status) && event.organization.isActive;
                   return (
-                    <tr key={event.id} className="transition-colors hover:bg-slate-50/70">
+                    <tr key={event.id} className="transition-colors hover:bg-stone-50/70">
                       <td className="px-4 py-3">
                         {isPublic ? (
-                          <Link href={`/event/${event.slug}`} target="_blank" className="inline-flex items-center gap-1.5 font-medium text-indigo-700 hover:underline">
+                          <Link href={`/event/${event.slug}`} target="_blank" className="inline-flex items-center gap-1.5 font-medium text-brand-700 hover:underline">
                             {event.name}
                             <ExternalLink className="size-3.5" aria-hidden="true" />
                           </Link>
                         ) : (
-                          <p className="font-medium text-slate-900">{event.name}</p>
+                          <p className="font-medium text-stone-900">{event.name}</p>
                         )}
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-stone-500">
                           {event.organization.name}
                           {!event.organization.isActive && " (deactivated)"}
                         </p>
                       </td>
-                      <td className="hidden px-4 py-3 text-slate-600 md:table-cell">{formatDate(event.date)}</td>
-                      <td className="px-4 py-3 text-right tabular-nums text-slate-700">{event.registrationCount}</td>
+                      <td className="hidden px-4 py-3 text-stone-600 md:table-cell">{formatDate(event.date)}</td>
+                      <td className="px-4 py-3 text-right tabular-nums text-stone-700">{event.registrationCount}</td>
                       <td className="px-4 py-3">
                         <StatusBadge status={event.status} />
                       </td>

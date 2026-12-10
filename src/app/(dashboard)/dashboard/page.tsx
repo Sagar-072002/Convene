@@ -1,4 +1,4 @@
-import { CalendarDays, Plus, Radio, Users } from "lucide-react";
+import { CalendarDays, Plus, Radio, ScanLine, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -9,64 +9,94 @@ import { SectionCard } from "@/components/ui/section-card";
 import { StatCard } from "@/components/ui/stat-card";
 import { AUTH_ROUTES } from "@/lib/auth/constants";
 import { getCurrentOrganization } from "@/lib/auth/session";
+import { AttentionList } from "@/modules/dashboard/components/attention-list";
 import { EventList } from "@/modules/dashboard/components/event-list";
+import { OnboardingChecklist } from "@/modules/dashboard/components/onboarding-checklist";
 import { RecentRegistrations } from "@/modules/dashboard/components/recent-registrations";
-import { getDashboardStats, getPastEvents, getRecentRegistrations, getUpcomingEvents } from "@/modules/dashboard/queries";
+import { TopEvents } from "@/modules/dashboard/components/top-events";
+import {
+  getAttentionItems,
+  getDashboardStats,
+  getEventCards,
+  getOrganizationRegistrationsPerDay,
+  getPastEvents,
+  getRecentRegistrations,
+  getUpcomingEvents,
+} from "@/modules/dashboard/queries";
+import { RegistrationsChart } from "@/modules/events/components/registrations-chart";
 
 export const metadata: Metadata = { title: "Dashboard | Convene" };
+
+const todayFormatter = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long" });
 
 export default async function DashboardPage() {
   const organization = await getCurrentOrganization();
   if (!organization) redirect(AUTH_ROUTES.login);
 
-  const [stats, upcomingEvents, pastEvents, recentRegistrations] = await Promise.all([
+  const [stats, upcomingEvents, pastEvents, recentRegistrations, daily, attention, cards] = await Promise.all([
     getDashboardStats(organization.id),
     getUpcomingEvents(organization.id),
     getPastEvents(organization.id),
     getRecentRegistrations(organization.id),
+    getOrganizationRegistrationsPerDay(organization.id),
+    getAttentionItems(organization.id),
+    getEventCards(organization.id),
   ]);
+
+  const checkInRate = stats.totalRegistrations > 0 ? Math.round((stats.checkedIn / stats.totalRegistrations) * 100) : 0;
 
   return (
     <div>
       <PageHeader
-        title={`Welcome back, ${organization.name}`}
-        description="Here is what is happening across your events."
+        eyebrow={todayFormatter.format(new Date())}
+        title={organization.name}
+        description="Registrations, check-ins and what needs your attention across your events."
         actions={
           <Link href="/dashboard/events/new" className={buttonClasses({ className: "lg:hidden" })}>
             <Plus className="size-4" aria-hidden="true" />
-            Create event
+            New event
           </Link>
         }
       />
 
-      <div className="space-y-6">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <StatCard label="Total events" value={stats.totalEvents} icon={CalendarDays} tone="indigo" hint="All events you have created" />
-          <StatCard label="Active events" value={stats.activeEvents} icon={Radio} tone="emerald" hint="Published and still upcoming" />
-          <StatCard label="Total registrations" value={stats.totalRegistrations} icon={Users} tone="sky" hint="Across every event" />
-        </div>
+      {stats.totalEvents === 0 ? (
+        <OnboardingChecklist />
+      ) : (
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard label="Events" value={stats.totalEvents} icon={CalendarDays} hint="Across every status" />
+            <StatCard label="Live now" value={stats.activeEvents} icon={Radio} hint="Published and upcoming" />
+            <StatCard label="Registrations" value={stats.totalRegistrations} icon={Users} spark={daily.slice(-14).map((day) => day.count)} hint="Last 14 days trend" />
+            <StatCard label="Check-in rate" value={checkInRate} percent icon={ScanLine} hint={`${stats.checkedIn} people checked in`} />
+          </div>
 
-        <div className="grid gap-6 lg:grid-cols-2">
-          <SectionCard
-            title="Upcoming events"
-            description="Your next events, soonest first"
-            action={
-              <Link href="/dashboard/events" className="text-xs font-semibold text-indigo-600 hover:text-indigo-700">
-                View all
-              </Link>
-            }
-          >
-            <EventList events={upcomingEvents} emptyMessage="No upcoming events yet. Create one to start collecting registrations." emptyAction />
-          </SectionCard>
-          <SectionCard title="Past events" description="Recently finished">
-            <EventList events={pastEvents} emptyMessage="Events that have finished will show up here." />
-          </SectionCard>
-        </div>
+          <div className="grid items-start gap-6 xl:grid-cols-[1fr_380px]">
+            <div className="min-w-0 space-y-6">
+              <SectionCard title="Registrations over time" description="New registrations across all of your events">
+                <RegistrationsChart data={daily} />
+              </SectionCard>
+              <SectionCard title="Upcoming events" action={<Link href="/dashboard/events" className="text-xs font-semibold text-brand-700 hover:text-brand-800">View all</Link>}>
+                <EventList events={upcomingEvents} emptyMessage="No upcoming events. Create one to start collecting registrations." emptyAction />
+              </SectionCard>
+              <SectionCard title="Past events">
+                <EventList events={pastEvents} emptyMessage="Events that have finished will show up here." />
+              </SectionCard>
+            </div>
 
-        <SectionCard title="Recent registrations" description="The latest people to sign up across all your events">
-          <RecentRegistrations registrations={recentRegistrations} />
-        </SectionCard>
-      </div>
+            <div className="min-w-0 space-y-6">
+              <SectionCard title="Needs attention" description={attention.length > 0 ? `${attention.length} ${attention.length === 1 ? "thing" : "things"} to look at` : undefined}>
+                <AttentionList items={attention} />
+              </SectionCard>
+              <SectionCard title="Top events" description="Ranked by registrations">
+                <TopEvents events={cards} />
+              </SectionCard>
+              <SectionCard title="Recent registrations">
+                <RecentRegistrations registrations={recentRegistrations} />
+              </SectionCard>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

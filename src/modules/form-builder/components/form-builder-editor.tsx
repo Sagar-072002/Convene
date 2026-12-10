@@ -76,8 +76,8 @@ export function FormBuilderEditor({ eventId, initialFields }: FormBuilderEditorP
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900">Registration form</h2>
-        <p className="text-sm text-slate-500">Choose what to ask participants. Name and email are always collected.</p>
+        <h2 className="text-lg font-semibold text-stone-900">Registration form</h2>
+        <p className="text-sm text-stone-500">Choose what to ask participants. Name and email are always collected.</p>
       </div>
 
       <Alert message={error} />
@@ -96,15 +96,15 @@ export function FormBuilderEditor({ eventId, initialFields }: FormBuilderEditorP
             />
           ))}
 
-          <div className="rounded-xl border border-dashed border-slate-300 p-4">
-            <p className="mb-3 text-xs font-medium text-slate-500">Add a question</p>
+          <div className="rounded-xl border border-dashed border-stone-300 p-4">
+            <p className="mb-3 text-xs font-medium text-stone-500">Add a question</p>
             <div className="flex flex-wrap gap-2">
               {availablePresets.map((preset) => (
                 <button
                   key={preset.key}
                   type="button"
                   onClick={() => setFields([...fields, createFieldFromPreset(preset)])}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-indigo-50 hover:text-indigo-700 hover:ring-indigo-200"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-stone-700 shadow-sm ring-1 ring-stone-200 transition hover:bg-brand-50 hover:text-brand-700 hover:ring-brand-200"
                 >
                   <Plus className="size-3.5" aria-hidden="true" />
                   {preset.label}

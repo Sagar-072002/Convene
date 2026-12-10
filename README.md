@@ -28,7 +28,7 @@ This is my submission for the Addon Shareware Private Limited hiring assignment.
 | Language | TypeScript, strict mode | Catches mistakes at compile time. Zod schemas are the single source of truth for both validation and types. |
 | Database | **PostgreSQL** on Neon | The data is relational: organizations own events, events have ticket categories and registrations. I wanted real foreign keys, unique constraints (one registration per email per event, unique slugs and registration IDs) and **transactions with row locks** so two people can never take the last seat. Flexible content (landing page sections, form answers) is stored as JSONB, so I get relational integrity where it matters and flexibility where the shape varies per event. |
 | ORM | Prisma 6 | Type-safe queries and versioned migrations. |
-| Styling and icons | Tailwind CSS 4 and lucide-react | A small design system of reusable components (buttons, cards, badges, tables, toasts, empty states, skeletons), consistent icons, and a responsive app shell with a sidebar on desktop and a drawer on mobile. |
+| Styling and icons | Tailwind CSS 4 and lucide-react | A small design system of reusable components, with a teal primary (`#008080`), a saffron secondary, warm neutrals and a serif display face (Fraunces) for headings. Flat surfaces and thin borders instead of gradients and heavy shadows. A responsive app shell with a sidebar on desktop and a drawer on mobile, and a Ctrl+K quick switcher. |
 | Validation | Zod | The same schemas validate the browser form and the server action. The server never trusts the client. |
 | Auth | bcrypt password hashes, signed JWT in an httpOnly cookie (`jose`) | Simple, stateless sessions without a third-party service. Every request is re-checked against the database. |
 | Email | Nodemailer over SMTP | Works with any provider. Mailtrap sandbox is easiest for development. |
@@ -77,7 +77,7 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 | --- | --- |
 | `npm run dev` | Start the development server. |
 | `npm run build` / `npm start` | Production build and server. |
-| `npm test` | Run the automated test suite (Node's built-in test runner, 100+ tests). |
+| `npm test` | Run the automated test suite (Node's built-in test runner, 140+ tests). |
 | `npm run typecheck` | TypeScript check. |
 | `npm run lint` | ESLint. |
 | `npm run db:migrate` | Create and apply a migration during development. |
@@ -198,6 +198,17 @@ Design notes:
 | 9 | Event management: stats, participant search and filters, details, CSV export, edit, cancel, delete | Done |
 | 11 | UI/UX: responsive app shell, design system, toasts, skeleton loading, empty and error states, client and server validation, accessible focus and labels | Done |
 
+### Beyond the brief
+
+| Feature | What it does |
+| --- | --- |
+| Dashboard insights | Registration trend across all events, a "needs attention" list (drafts without tickets, nearly full events, closing windows, events with no sign-ups), top events and a check-in rate. New organizations see an onboarding checklist. |
+| Check-in desk | Check people in by scanning a ticket's QR code or typing the registration ID, or from a searchable roster. Shows a live checked-in count, and check-in state appears in the participants list, the CSV export and the overview. |
+| Add to calendar | Public event pages and the confirmation page offer an `.ics` download that works in Google, Apple and Outlook calendars. |
+| Duplicate event | Copies an event's details, landing page, form and tickets into a new draft (without registrations or uploaded images). |
+| Account settings | Edit the organization profile and logo, and change the password. |
+| Quick switcher | Ctrl+K (or Cmd+K) jumps to any page or event. |
+
 ### Bonus items
 
 | Item | Status |
@@ -205,7 +216,7 @@ Design notes:
 | Admin panel (platform owner): separate login, all organizations and events, platform-wide totals, activate / deactivate organizations, take down events | Done |
 | QR-code ticket: QR on the confirmation page and a downloadable SVG ticket | Done |
 | Registrations-over-time chart: 7 / 14 / 30 day range, hover details, table view | Done |
-| Automated tests: 100+ unit tests for validation, seat availability, status rules, CSV, QR, email and auth | Done |
+| Automated tests: 140+ unit tests for validation, seat availability, status rules, CSV, QR, email and auth | Done |
 | Drag-and-drop section ordering | Skipped |
 | Second landing page template | Skipped |
 | File-upload form fields | Skipped |

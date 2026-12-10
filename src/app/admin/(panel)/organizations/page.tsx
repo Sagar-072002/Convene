@@ -25,10 +25,10 @@ export default async function AdminOrganizationsPage({ searchParams }: { searchP
       {organizations.length === 0 ? (
         <EmptyState icon={Building2} message={search ? "No organizations match your search." : "No organizations have signed up yet."} />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm">
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50/80 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <thead className="border-b border-stone-200 bg-stone-50/80 text-left text-xs font-semibold uppercase tracking-wide text-stone-500">
                 <tr>
                   <th scope="col" className="px-4 py-3">Organization</th>
                   <th scope="col" className="hidden px-4 py-3 md:table-cell">Joined</th>
@@ -38,21 +38,21 @@ export default async function AdminOrganizationsPage({ searchParams }: { searchP
                   <th scope="col" className="px-4 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-stone-100">
                 {organizations.map((organization) => (
-                  <tr key={organization.id} className="transition-colors hover:bg-slate-50/70">
+                  <tr key={organization.id} className="transition-colors hover:bg-stone-50/70">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <Avatar name={organization.name} />
                         <div className="min-w-0">
-                          <p className="truncate font-medium text-slate-900">{organization.name}</p>
-                          <p className="truncate text-xs text-slate-500">{organization.email}</p>
+                          <p className="truncate font-medium text-stone-900">{organization.name}</p>
+                          <p className="truncate text-xs text-stone-500">{organization.email}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="hidden px-4 py-3 text-slate-600 md:table-cell">{formatDate(organization.createdAt)}</td>
-                    <td className="px-4 py-3 text-right tabular-nums text-slate-700">{organization.eventCount}</td>
-                    <td className="px-4 py-3 text-right tabular-nums text-slate-700">{organization.registrationCount}</td>
+                    <td className="hidden px-4 py-3 text-stone-600 md:table-cell">{formatDate(organization.createdAt)}</td>
+                    <td className="px-4 py-3 text-right tabular-nums text-stone-700">{organization.eventCount}</td>
+                    <td className="px-4 py-3 text-right tabular-nums text-stone-700">{organization.registrationCount}</td>
                     <td className="px-4 py-3">
                       <Badge tone={organization.isActive ? "success" : "danger"} dot>
                         {organization.isActive ? "Active" : "Deactivated"}

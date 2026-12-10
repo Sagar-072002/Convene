@@ -13,8 +13,8 @@ const RANGES = [7, 14, 30] as const;
 const VIEW = { width: 640, height: 240, left: 36, right: 8, top: 12, bottom: 28 } as const;
 const MAX_BAR_WIDTH = 24;
 const CORNER_RADIUS = 4;
-const BAR_COLOR = "#4f46e5";
-const BAR_HOVER_COLOR = "#3730a3";
+const BAR_COLOR = "#008080";
+const BAR_HOVER_COLOR = "#006868";
 
 const labelFormatter = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 const longFormatter = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -50,8 +50,8 @@ export function RegistrationsChart({ data }: RegistrationsChartProps) {
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-slate-600">
-          <span className="text-2xl font-semibold text-slate-900">{total}</span> registrations in the last {range} days
+        <p className="text-sm text-stone-600">
+          <span className="text-2xl font-semibold text-stone-900">{total}</span> registrations in the last {range} days
         </p>
         <div className="flex gap-1" role="group" aria-label="Date range">
           {RANGES.map((option) => (
@@ -63,7 +63,7 @@ export function RegistrationsChart({ data }: RegistrationsChartProps) {
                 setActiveIndex(null);
               }}
               aria-pressed={range === option}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium ${range === option ? "bg-slate-900 text-white" : "text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"}`}
+              className={`rounded-md px-2.5 py-1 text-xs font-medium ${range === option ? "bg-stone-900 text-white" : "text-stone-600 ring-1 ring-stone-200 hover:bg-stone-50"}`}
             >
               {option} days
             </button>
@@ -72,20 +72,20 @@ export function RegistrationsChart({ data }: RegistrationsChartProps) {
       </div>
 
       {showTable ? (
-        <div className="max-h-64 overflow-y-auto rounded-lg ring-1 ring-slate-200">
+        <div className="max-h-64 overflow-y-auto rounded-lg ring-1 ring-stone-200">
           <table className="min-w-full text-sm">
             <caption className="sr-only">Registrations per day</caption>
-            <thead className="sticky top-0 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+            <thead className="sticky top-0 bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
               <tr>
                 <th scope="col" className="px-3 py-2">Day (UTC)</th>
                 <th scope="col" className="px-3 py-2 text-right">Registrations</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-stone-100">
               {[...visible].reverse().map((day) => (
                 <tr key={day.date}>
-                  <td className="px-3 py-1.5 text-slate-700">{formatDay(day.date, longFormatter)}</td>
-                  <td className="px-3 py-1.5 text-right tabular-nums text-slate-900">{day.count}</td>
+                  <td className="px-3 py-1.5 text-stone-700">{formatDay(day.date, longFormatter)}</td>
+                  <td className="px-3 py-1.5 text-right tabular-nums text-stone-900">{day.count}</td>
                 </tr>
               ))}
             </tbody>
@@ -127,7 +127,7 @@ export function RegistrationsChart({ data }: RegistrationsChartProps) {
                     onPointerEnter={() => setActiveIndex(index)}
                     onFocus={() => setActiveIndex(index)}
                     onBlur={() => setActiveIndex(null)}
-                    className="outline-none focus-visible:stroke-indigo-500 focus-visible:stroke-2"
+                    className="outline-none focus-visible:stroke-brand-500 focus-visible:stroke-2"
                   />
                 </g>
               );
@@ -137,18 +137,18 @@ export function RegistrationsChart({ data }: RegistrationsChartProps) {
 
           {active && (
             <div
-              className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-lg bg-slate-900 px-3 py-2 text-xs text-white shadow-lg"
+              className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-lg bg-stone-900 px-3 py-2 text-xs text-white shadow-lg"
               style={{ left: `${(activeCenterX / VIEW.width) * 100}%`, top: 0 }}
               role="status"
             >
               <p className="text-base font-semibold tabular-nums">{active.count}</p>
-              <p className="text-slate-300">{formatDay(active.date, longFormatter)}</p>
+              <p className="text-stone-300">{formatDay(active.date, longFormatter)}</p>
             </div>
           )}
         </div>
       )}
 
-      <button type="button" onClick={() => setShowTable((current) => !current)} className="mt-3 text-xs font-medium text-indigo-600 hover:underline">
+      <button type="button" onClick={() => setShowTable((current) => !current)} className="mt-3 text-xs font-medium text-brand-600 hover:underline">
         {showTable ? "View as chart" : "View as table"}
       </button>
     </div>

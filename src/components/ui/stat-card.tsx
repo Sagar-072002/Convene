@@ -1,42 +1,37 @@
 import type { LucideIcon } from "lucide-react";
 
-import { cn } from "@/lib/cn";
-
-type StatTone = "indigo" | "emerald" | "amber" | "sky" | "rose" | "slate";
-
-const TONES: Record<StatTone, string> = {
-  indigo: "bg-indigo-50 text-indigo-600",
-  emerald: "bg-emerald-50 text-emerald-600",
-  amber: "bg-amber-50 text-amber-600",
-  sky: "bg-sky-50 text-sky-600",
-  rose: "bg-rose-50 text-rose-600",
-  slate: "bg-slate-100 text-slate-600",
-};
+import { Sparkline } from "./sparkline";
 
 interface StatCardProps {
   label: string;
   value: number;
   icon?: LucideIcon;
-  tone?: StatTone;
   /** Small supporting line under the number. */
   hint?: string;
+  /** Recent values, drawn as a small trend line. */
+  spark?: number[];
+  /** Show the value as a percentage. */
+  percent?: boolean;
 }
 
-export function StatCard({ label, value, icon: Icon, tone = "indigo", hint }: StatCardProps) {
+/** A figure with its label, an optional trend line and a hint. Deliberately plain: the number is the hero. */
+export function StatCard({ label, value, icon: Icon, hint, spark, percent = false }: StatCardProps) {
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-slate-500">{label}</p>
-          <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{value.toLocaleString("en-IN")}</p>
-          {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+    <div className="flex min-w-0 flex-col justify-between rounded-xl border border-stone-200 bg-white p-5">
+      <div>
+        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-stone-500">
+          {Icon && <Icon className="size-3.5 text-stone-400" aria-hidden="true" />}
+          {label}
+        </p>
+        <div className="mt-3 flex items-end justify-between gap-3">
+          <p className="font-display text-4xl font-semibold leading-none tracking-tight text-stone-900">
+            {value.toLocaleString("en-IN")}
+            {percent && <span className="text-2xl text-stone-400">%</span>}
+          </p>
+          {spark && spark.length > 1 && <Sparkline values={spark} className="h-9 w-24 shrink-0" />}
         </div>
-        {Icon && (
-          <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", TONES[tone])} aria-hidden="true">
-            <Icon className="size-5" />
-          </span>
-        )}
       </div>
+      {hint && <p className="mt-3 text-xs text-stone-500">{hint}</p>}
     </div>
   );
 }

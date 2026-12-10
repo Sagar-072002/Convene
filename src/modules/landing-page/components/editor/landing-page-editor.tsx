@@ -67,8 +67,8 @@ export function LandingPageEditor({ eventId, event, initialConfig }: LandingPage
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">Landing page</h2>
-          <p className="text-sm text-slate-500">Build the page visitors see. Changes show in the preview as you type.</p>
+          <h2 className="text-lg font-semibold text-stone-900">Landing page</h2>
+          <p className="text-sm text-stone-500">Build the page visitors see. Changes show in the preview as you type.</p>
         </div>
         <Link href={`/dashboard/events/${eventId}/preview`} target="_blank" className={buttonClasses({ variant: "secondary" })}>
           <ExternalLink className="size-4" aria-hidden="true" />
@@ -78,9 +78,9 @@ export function LandingPageEditor({ eventId, event, initialConfig }: LandingPage
 
       <Alert message={error} />
 
-      <div className="flex gap-1 rounded-xl bg-slate-200/60 p-1 lg:hidden" role="tablist" aria-label="Editor view">
+      <div className="flex gap-1 rounded-xl bg-stone-200/60 p-1 lg:hidden" role="tablist" aria-label="Editor view">
         {(["edit", "preview"] as const).map((view) => (
-          <button key={view} type="button" role="tab" aria-selected={mobileView === view} onClick={() => setMobileView(view)} className={cn("flex-1 rounded-lg px-3 py-1.5 text-sm font-medium capitalize transition-colors", mobileView === view ? "bg-white text-slate-900 shadow-sm" : "text-slate-600")}>
+          <button key={view} type="button" role="tab" aria-selected={mobileView === view} onClick={() => setMobileView(view)} className={cn("flex-1 rounded-lg px-3 py-1.5 text-sm font-medium capitalize transition-colors", mobileView === view ? "bg-white text-stone-900 shadow-sm" : "text-stone-600")}>
             {view}
           </button>
         ))}
@@ -88,9 +88,9 @@ export function LandingPageEditor({ eventId, event, initialConfig }: LandingPage
 
       <div className="grid items-start gap-6 lg:grid-cols-[400px_1fr]">
         <div className={cn("space-y-4", mobileView === "edit" ? "block" : "hidden", "lg:block")}>
-          <div className="flex gap-1 rounded-xl bg-slate-200/60 p-1" role="tablist" aria-label="Editor section">
+          <div className="flex gap-1 rounded-xl bg-stone-200/60 p-1" role="tablist" aria-label="Editor section">
             {TABS.map(({ value, label, icon: Icon }) => (
-              <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className={cn("flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors", tab === value ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900")}>
+              <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className={cn("flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors", tab === value ? "bg-white text-stone-900 shadow-sm" : "text-stone-600 hover:text-stone-900")}>
                 <Icon className="size-4" aria-hidden="true" />
                 {label}
               </button>
@@ -100,8 +100,8 @@ export function LandingPageEditor({ eventId, event, initialConfig }: LandingPage
         </div>
 
         <div className={cn(mobileView === "preview" ? "block" : "hidden", "lg:sticky lg:top-24 lg:block")}>
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm">
-            <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-2.5">
+          <div className="overflow-hidden rounded-2xl border border-stone-200 bg-stone-100 shadow-sm">
+            <div className="flex items-center justify-between border-b border-stone-200 bg-white px-4 py-2.5">
               <div className="flex items-center gap-1.5" aria-hidden="true">
                 <span className="size-2.5 rounded-full bg-red-400" />
                 <span className="size-2.5 rounded-full bg-amber-400" />
@@ -109,7 +109,7 @@ export function LandingPageEditor({ eventId, event, initialConfig }: LandingPage
               </div>
               <div className="flex gap-1" role="group" aria-label="Preview size">
                 {([["desktop", Monitor, "Desktop"], ["mobile", Smartphone, "Mobile"]] as const).map(([value, Icon, label]) => (
-                  <button key={value} type="button" aria-pressed={device === value} aria-label={`${label} preview`} onClick={() => setDevice(value)} className={cn("rounded-md p-1.5 transition-colors", device === value ? "bg-slate-900 text-white" : "text-slate-500 hover:bg-slate-100")}>
+                  <button key={value} type="button" aria-pressed={device === value} aria-label={`${label} preview`} onClick={() => setDevice(value)} className={cn("rounded-md p-1.5 transition-colors", device === value ? "bg-stone-900 text-white" : "text-stone-500 hover:bg-stone-100")}>
                     <Icon className="size-4" />
                   </button>
                 ))}

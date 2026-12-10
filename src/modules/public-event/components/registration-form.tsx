@@ -81,7 +81,7 @@ export function RegistrationForm({ eventSlug, tickets, fields }: RegistrationFor
 
       <div>
         <h3 className="mb-3 text-base font-semibold">2. Your details</h3>
-        <div className="rounded-2xl bg-white p-5 text-slate-900 shadow-sm ring-1 ring-black/5 sm:p-6">
+        <div className="rounded-xl border border-stone-200 bg-white p-5 text-stone-900 sm:p-6">
           <DynamicFormFields fields={fields} errors={answerErrors} idPrefix="register" />
         </div>
       </div>
@@ -97,7 +97,7 @@ export function RegistrationForm({ eventSlug, tickets, fields }: RegistrationFor
       <button
         type="submit"
         disabled={isPending}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-6 py-4 text-base font-bold text-[var(--on-brand)] shadow-lg shadow-black/10 transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand)] px-6 py-4 text-base font-bold text-[var(--on-brand)] transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isPending && <Spinner className="size-5" />}
         {isPending ? "Registering..." : "Complete registration"}

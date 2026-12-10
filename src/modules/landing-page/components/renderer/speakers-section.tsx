@@ -7,7 +7,7 @@ export function SpeakersSection({ section }: { section: SectionOfType<"SPEAKERS"
     <SectionWrapper title={section.title}>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {section.content.items.map((speaker, index) => (
-          <article key={index} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
+          <article key={index} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
             {speaker.imageUrl ? (
               <SafeImage src={speaker.imageUrl} alt={speaker.name} size={96} className="mx-auto size-24 rounded-full object-cover ring-4 ring-[var(--page-bg)]" />
             ) : (

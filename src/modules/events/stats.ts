@@ -12,10 +12,11 @@ export interface EventStats {
   seatsRemaining: number;
   maxRegistrations: number | null;
   categories: CategoryAvailability[];
+  checkedIn: number;
 }
 
 export async function getEventStats(event: Event): Promise<EventStats> {
-  const categories = await getCategoryCounts(event.id);
+  const [categories, checkedIn] = await Promise.all([getCategoryCounts(event.id), prisma.registration.count({ where: { eventId: event.id, checkedInAt: { not: null } } })]);
   const availability = getRegistrationAvailability({
     status: event.status,
     eventDate: event.date,
@@ -29,6 +30,7 @@ export async function getEventStats(event: Event): Promise<EventStats> {
     seatsRemaining: availability.totalRemaining,
     maxRegistrations: event.maxRegistrations,
     categories: availability.categories,
+    checkedIn,
   };
 }
 

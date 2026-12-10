@@ -22,11 +22,11 @@ export function Toggle({ checked, onChange, label, disabled = false, description
         aria-label={label}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={cn("relative h-5 w-9 shrink-0 rounded-full transition-colors", checked ? "bg-indigo-600" : "bg-slate-300")}
+        className={cn("relative h-5 w-9 shrink-0 rounded-full transition-colors", checked ? "bg-brand-600" : "bg-stone-300")}
       >
         <span className={cn("absolute left-0.5 top-0.5 size-4 rounded-full bg-white shadow transition-transform", checked && "translate-x-4")} />
       </button>
-      <span className="text-sm text-slate-700">{description ?? label}</span>
+      <span className="text-sm text-stone-700">{description ?? label}</span>
     </label>
   );
 }

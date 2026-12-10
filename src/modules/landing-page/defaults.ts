@@ -56,7 +56,7 @@ export function createDefaultLandingPage(event: DefaultsSource): LandingPageConf
   return {
     template: "classic",
     hero: { heading: event.name, subheading: "", imageUrl: "" },
-    theme: { primaryColor: "#4f46e5", font: "sans", appearance: "light" },
+    theme: { primaryColor: "#008080", font: "sans", appearance: "light" },
     sections: [about, createSection("SCHEDULE"), createSection("VENUE"), contact],
   };
 }
@@ -69,4 +69,20 @@ export function collectUploadedImageUrls(config: LandingPageConfig): string[] {
     if (section.type === "SPONSORS") urls.push(...section.content.items.map((item) => item.logoUrl));
   }
   return urls.filter(Boolean);
+}
+
+/**
+ * Copy of a landing page config with every uploaded image removed. Used when duplicating an event,
+ * so two events never share a stored file (deleting one event would otherwise break the other).
+ */
+export function stripUploadedImages(config: LandingPageConfig): LandingPageConfig {
+  return {
+    ...config,
+    hero: { ...config.hero, imageUrl: "" },
+    sections: config.sections.map((section) => {
+      if (section.type === "SPEAKERS") return { ...section, content: { items: section.content.items.map((item) => ({ ...item, imageUrl: "" })) } };
+      if (section.type === "SPONSORS") return { ...section, content: { items: section.content.items.map((item) => ({ ...item, logoUrl: "" })) } };
+      return section;
+    }),
+  };
 }
