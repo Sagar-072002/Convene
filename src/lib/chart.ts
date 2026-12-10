@@ -34,9 +34,9 @@ export function niceAxisMax(maxValue: number): number {
   return 10 * magnitude;
 }
 
-/** Evenly spaced whole-number ticks from 0 to the axis maximum. */
+/** Evenly spaced whole-number ticks from 0 to the axis maximum (the interval count always divides it exactly). */
 export function axisTicks(axisMax: number): number[] {
-  const intervals = axisMax <= 5 ? axisMax : 4;
+  const intervals = [4, 5, 2, 1].find((count) => axisMax % count === 0) ?? 1;
   const step = axisMax / intervals;
-  return Array.from({ length: intervals + 1 }, (_, index) => Math.round(index * step));
+  return Array.from({ length: intervals + 1 }, (_, index) => index * step);
 }

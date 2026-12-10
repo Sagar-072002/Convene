@@ -33,6 +33,8 @@ describe("axis helpers", () => {
   it("produces whole-number ticks from 0 to the maximum", () => {
     assert.deepEqual(axisTicks(5), [0, 1, 2, 3, 4, 5]);
     assert.deepEqual(axisTicks(20), [0, 5, 10, 15, 20]);
+    assert.deepEqual(axisTicks(10), [0, 2, 4, 6, 8, 10]);
+    assert.deepEqual(axisTicks(50), [0, 10, 20, 30, 40, 50]);
     assert.ok(axisTicks(50).every(Number.isInteger));
   });
 });
