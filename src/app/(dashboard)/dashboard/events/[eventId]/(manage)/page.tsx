@@ -10,7 +10,9 @@ import { prisma } from "@/lib/prisma";
 import { DangerZone } from "@/modules/events/components/danger-zone";
 import { EventStatsPanel } from "@/modules/events/components/event-stats-panel";
 import { getOwnedEvent } from "@/modules/events/queries";
-import { getEventStats } from "@/modules/events/stats";
+import { getEventStats, getRegistrationsPerDay } from "@/modules/events/stats";
+import { RegistrationsChart } from "@/modules/events/components/registrations-chart";
+import { SectionCard } from "@/components/ui/section-card";
 import { PublishControls } from "@/modules/publishing/components/publish-controls";
 
 export const metadata: Metadata = { title: "Event overview | Convene" };
@@ -23,7 +25,11 @@ export default async function EventOverviewPage({ params }: { params: Promise<{ 
   const event = await getOwnedEvent(eventId, organization.id);
   if (!event) notFound();
 
-  const [stats, categoryCount] = await Promise.all([getEventStats(event), prisma.ticketCategory.count({ where: { eventId: event.id } })]);
+  const [stats, categoryCount, dailyCounts] = await Promise.all([
+    getEventStats(event),
+    prisma.ticketCategory.count({ where: { eventId: event.id } }),
+    getRegistrationsPerDay(event.id),
+  ]);
   const publicUrl = `${env.NEXT_PUBLIC_APP_URL}/event/${event.slug}`;
 
   const details: [string, string][] = [
@@ -40,6 +46,9 @@ export default async function EventOverviewPage({ params }: { params: Promise<{ 
   return (
     <div className="space-y-6">
       <EventStatsPanel stats={stats} />
+      <SectionCard title="Registrations over time">
+        <RegistrationsChart data={dailyCounts} />
+      </SectionCard>
       <PublishControls eventId={event.id} status={event.status} publicUrl={publicUrl} hasTicketCategories={categoryCount > 0} />
 
       {event.bannerUrl && (
